@@ -19,7 +19,7 @@ jobs:
             echo "BACKEND_HEALTH_URL secret is not configured. Set it to https://<your-backend-domain>/healthz"
             exit 0
           fi
-          status=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 25 "$BACKEND_HEALTH_URL")
+          status=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 60 --retry 2 --retry-delay 5 "$BACKEND_HEALTH_URL")
           echo "Healthcheck response: HTTP $status"
           if [ "$status" -ne 200 ]; then
             echo "Unexpected HTTP status: $status"
