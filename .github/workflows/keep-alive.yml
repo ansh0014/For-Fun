@@ -1,0 +1,27 @@
+name: Keep Render Backend Awake
+
+on:
+  schedule:
+    # Ping /healthz every 10 minutes to prevent Render free-tier sleep
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    name: Ping /healthz
+    runs-on: ubuntu-latest
+    steps:
+      - name: Healthcheck ping
+        env:
+          BACKEND_HEALTH_URL: ${{ secrets.BACKEND_HEALTH_URL }}
+        run: |
+          if [ -z "$BACKEND_HEALTH_URL" ]; then
+            echo "BACKEND_HEALTH_URL secret is not configured. Set it to https://<your-backend-domain>/healthz"
+            exit 0
+          fi
+          status=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 25 "$BACKEND_HEALTH_URL")
+          echo "Healthcheck response: HTTP $status"
+          if [ "$status" -ne 200 ]; then
+            echo "Unexpected HTTP status: $status"
+            exit 1
+          fi

@@ -1,4 +1,3 @@
-import { journalConfig } from "@/config/journal";
 import { About } from "@/components/landing/about";
 import { BookIntro } from "@/components/book-intro/book-intro";
 import { Bookmarks } from "@/components/landing/bookmarks";
@@ -102,9 +101,6 @@ export default function Home() {
               className="journal-chapter scroll-mt-24"
               data-journal-chapter=""
             >
-              <div className="chapter-margin">
-                <p>{journalConfig.chapters[sectionId]}</p>
-              </div>
               <div className="chapter-body">{content}</div>
             </div>
           );

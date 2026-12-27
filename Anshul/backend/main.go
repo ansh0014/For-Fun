@@ -128,7 +128,7 @@ func main() {
 		}
 
 		state := randomHex(16)
-		isHTTPS := r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
+		isHTTPS := cfg.ForceSSL || r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
 		http.SetCookie(w, &http.Cookie{
 			Name:     "spotify_oauth_state",
 			Value:    state,
@@ -174,12 +174,12 @@ func main() {
 
 	server := &http.Server{
 		Addr:              ":" + cfg.Port,
-		Handler:           corsMiddleware(cfg.AllowedOrigins, mux),
+		Handler:           securityMiddleware(cfg.ForceSSL, corsMiddleware(cfg.AllowedOrigins, mux)),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
 	go func() {
-		log.Printf("Live presence server listening on :%s (redis=%v, spotify=%v)", cfg.Port, cfg.UpstashRedisURL != "", spotify.Configured())
+		log.Printf("Live presence server listening on :%s (ssl=%v, redis=%v, spotify=%v)", cfg.Port, cfg.ForceSSL, cfg.UpstashRedisURL != "", spotify.Configured())
 		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Fatalf("server error: %v", err)
 		}
@@ -192,6 +192,26 @@ func main() {
 	if err := server.Shutdown(shutdownCtx); err != nil {
 		log.Printf("shutdown error: %v", err)
 	}
+}
+
+func securityMiddleware(forceSSL bool, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+
+		if forceSSL {
+			w.Header().Set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload")
+			isHTTPS := r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
+			if !isHTTPS && r.URL.Path != "/healthz" {
+				target := "https://" + r.Host + r.URL.RequestURI()
+				http.Redirect(w, r, target, http.StatusMovedPermanently)
+				return
+			}
+		}
+
+		next.ServeHTTP(w, r)
+	})
 }
 
 func corsMiddleware(allowed []string, next http.Handler) http.Handler {

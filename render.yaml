@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: anshul-live-presence
+    runtime: docker
+    rootDir: Anshul/backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: FORCE_SSL
+        value: "true"
+      - key: ALLOWED_ORIGIN
+        sync: false
+      - key: SPOTIFY_CLIENT_ID
+        sync: false
+      - key: SPOTIFY_CLIENT_SECRET
+        sync: false
+      - key: SPOTIFY_REFRESH_TOKEN
+        sync: false
+      - key: SPOTIFY_REDIRECT_URI
+        sync: false
+      - key: AUTH_ADMIN_SECRET
+        sync: false
+      - key: VSCODE_API_SECRET
+        sync: false
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false

@@ -9,34 +9,45 @@ export const projectsSectionConfig = {
 export const projectsConfig: Project[] = [
   {
     id: "spec-gate",
-    title: "SpecGate - Spec-Driven API & Policy Gateway (Coming Soon)",
+    title:
+      "SpecGate — Engineering Governance & Deterministic Verification Sidecar for AI Coding Agents",
     description:
-      "Currently building a lightweight spec-driven API gateway and contract enforcement layer that validates schemas, rate limits, and routing policies at the edge before traffic reaches backend services.",
+      "Sits alongside AI coding agents via a zero-dependency Go CLI + stdio MCP server and distributed Go/Python control plane to compile repo specs into verifiable Context Contracts, recall lessons via hybrid memory, and deterministically gate diffs with AST + guardrail checks.",
     content:
-      "## Status\nCurrently in active development — coming soon.\n\n## Vision\nSpecGate enforces OpenAPI/schema contracts, authentication, and traffic policies directly at the gateway layer so invalid or abusive traffic is rejected before hitting downstream microservices.\n\n## Planned Stack\nBuilt with Go, Kubernetes, Docker, and AWS with low-overhead request validation and real-time observability.",
+      "## Problem\nAI coding agents generate code fast, but drift from architecture specs, repeat past bugs, and treat rules as suggestions.\n\n## Solution\nSpecGate sits alongside existing agents (via a zero-dependency Go CLI + stdio MCP server and a distributed Go/Python control plane) to compile repo specs into verifiable Context Contracts, recall past engineering lessons via hybrid memory, and deterministically gate diffs using AST + guardrail checks with bounded worker pools and offline SQLite/FTS5 support.\n\n## Stack\nGo 1.27 · Python · gRPC / Protobuf · PostgreSQL + pgvector · SQLite (WAL + FTS5) · Apache Kafka · Debezium CDC · OpenTelemetry · MCP\n\n## Status\nCurrently in active development — coming soon.",
     image: "/agentpay.webp",
-    imageAlt: "SpecGate API and policy gateway preview",
-    tags: ["Go", "Kubernetes", "Docker", "AWS", "API Gateway"],
+    imageAlt: "SpecGate engineering governance and deterministic verification sidecar",
+    tags: [
+      "Go 1.27",
+      "Python",
+      "gRPC / Protobuf",
+      "PostgreSQL + pgvector",
+      "SQLite (WAL + FTS5)",
+      "Apache Kafka",
+      "Debezium CDC",
+      "OpenTelemetry",
+      "MCP",
+    ],
     year: 2026,
     status: "building",
-    category: "Backend & Infrastructure",
+    category: "AI Infrastructure & Distributed Systems",
     order: 0,
     enabled: true,
   },
   {
     id: "quant-trade",
-    title: "QuantTrade - Polyglot HFT Simulation Platform",
+    title: "QuantTrade — Polyglot HFT Simulation Platform",
     description:
-      "An event-driven high-frequency trading simulation platform with a C++20 exchange engine, Go ingestion gateway, Python ML pipeline, and real-time Next.js dashboard.",
+      "Event-driven HFT simulation platform with a C++20 risk engine achieving P99 102 ns, P99.9 410 ns (mean 65 ns across 1M iterations), an order matching engine executing 5,000 matches at 250 ns min / 300 ns avg (LOB add 456 ns, cancel 319 ns, sub-9 ns order construction over a 131,072-slot lock-free SPSC ring buffer), deployed on a 4-tier Kubernetes cluster.",
     content:
-      "## Problem\nHigh-frequency trading simulations require deterministic, low-latency execution while still providing observable data and model-driven analysis.\n\n## Solution\nQuantTrade uses a C++ risk and matching engine, Go ingestion services with lock-free buffering, a Python ML inference pipeline, and a real-time web dashboard. The platform is deployed as a four-tier Kubernetes architecture with automated rollout checks.\n\n## Outcome\nThe risk engine achieved 102 ns P99 latency and 410 ns P99.9 latency across one million iterations. The matching engine executed 5,000 matches at a 300 ns average.",
+      "## Problem\nHigh-frequency trading simulations require deterministic, low-latency execution while still providing observable data and model-driven analysis.\n\n## Solution\nQuantTrade uses a C++ risk and matching engine with TSC-based measurement and core pinning, Go ingestion services over a lock-free SPSC ring buffer of 131,072 slots, a Python ML inference pipeline with atomic hot-reload, and a real-time web dashboard deployed as a 4-tier Minikube Kubernetes cluster with CronJob-scheduled simulations and automated rollout checks.\n\n## Outcome\nThe C++ risk engine achieved P99 102 ns, P99.9 410 ns, and mean 65 ns across 1M iterations. The order matching engine executed 5,000 matches at 250 ns min / 300 ns avg, LOB add at 456 ns, cancel at 319 ns, and order construction at sub-9 ns.",
     image: "/agentpay.webp",
     imageAlt: "QuantTrade high-frequency trading simulation platform",
     githubUrl: "https://github.com/ansh0014/Quant_Trade",
-    tags: ["C++", "Go", "Python", "Kubernetes", "Next.js"],
+    tags: ["C++", "Go", "Python", "Kubernetes", "CronJob", "Next.js"],
     metrics: [
-      { icon: "chart", label: "102 ns P99 risk-engine latency" },
-      { icon: "users", label: "5,000 matches at 300 ns average" },
+      { icon: "chart", label: "P99 102 ns · P99.9 410 ns · mean 65 ns (1M runs)" },
+      { icon: "users", label: "5,000 matches @ 250 ns min / 300 ns avg · sub-9 ns build" },
     ],
     year: 2026,
     status: "shipped",
@@ -46,7 +57,7 @@ export const projectsConfig: Project[] = [
   },
   {
     id: "blaze-guard",
-    title: "Blaze-Guard - AI Wildfire Detection Platform",
+    title: "Blaze-Guard — AI Wildfire Detection Platform",
     description:
       "An AI-driven wildfire detection, prediction, logistics, and citizen alerting platform built around a five-agent microservice architecture.",
     content:
@@ -67,7 +78,7 @@ export const projectsConfig: Project[] = [
   },
   {
     id: "mini-redis",
-    title: "MiniRedis - Multi-Tenant Redis-as-a-Service",
+    title: "MiniRedis — Multi-Tenant Redis-as-a-Service",
     description:
       "A tenant-aware Redis platform with a custom in-memory runtime, web dashboard, CLI, authentication, monitoring, and containerized microservices.",
     content:

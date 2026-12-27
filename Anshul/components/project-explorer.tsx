@@ -24,6 +24,7 @@ export interface ProjectExplorerItem {
   description?: string;
   category?: string;
   status?: ProjectStatus;
+  metrics?: { icon?: string; label: string }[];
   href?: string;
   liveUrl?: string;
   githubUrl?: string;
@@ -192,6 +193,26 @@ interface PreviewHandlers {
   onProjectClick?: (project: ProjectExplorerItem, targetType: "case_study" | "external_url", url: string) => void;
 }
 
+const METRIC_HIGHLIGHT_RE =
+  /(P99(?:\.9)?\s+\d+(?:\.\d+)?\s*ns|mean\s+\d+\s*ns|sub-\d+\s*(?:ns|ms)|\d+(?:,\d+)*(?:\.\d+)?(?:\+|M|K)?\s*(?:ns|ms|iterations|matches|slots|slot|ops\/sec|operations\/sec|users|instances|tier|agents)|(?:add|cancel)\s+\d+\s*ns|\d+(?:-\d+)?-tier|\d+(?:,\d+)*-slot|\d+%)/g;
+
+function HighlightedDescription({ text }: { text: string }) {
+  const parts = text.split(METRIC_HIGHLIGHT_RE);
+  return (
+    <>
+      {parts.map((part, idx) =>
+        idx % 2 === 1 ? (
+          <strong key={idx} className="font-bold text-foreground">
+            {part}
+          </strong>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
 function WorkRow({
   project,
   onPreviewStart,
@@ -236,29 +257,44 @@ function WorkRow({
         onBlur={showHoverPreview ? onPreviewEnd : undefined}
         className="group micro-transition flex h-full flex-col justify-between gap-3 p-5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/20"
       >
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <span className="block text-sm font-semibold text-foreground transition-colors group-hover:text-primary group-focus-visible:text-primary">
-              {name}
-            </span>
-            {subtitle ? (
-              <span className="mt-0.5 block text-xs text-muted-foreground">
-                {subtitle}
+        <div className="flex flex-col gap-2.5">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <span className="block text-sm font-bold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary group-focus-visible:text-primary">
+                {name}
               </span>
-            ) : null}
+              {subtitle ? (
+                <span className="mt-0.5 block font-mono text-[11px] tracking-wide text-muted-foreground/85">
+                  {subtitle}
+                </span>
+              ) : null}
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5">
+              {project.status ? <StatusBadge status={project.status} /> : null}
+              <ArrowUpRight
+                aria-hidden="true"
+                className="size-3.5 shrink-0 text-muted-foreground/40 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5 group-focus-visible:text-primary"
+              />
+            </div>
           </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            {project.status ? <StatusBadge status={project.status} /> : null}
-            <ArrowUpRight
-              aria-hidden="true"
-              className="size-3.5 shrink-0 text-muted-foreground/40 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5 group-focus-visible:text-primary"
-            />
-          </div>
+          {project.description ? (
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              <HighlightedDescription text={project.description} />
+            </p>
+          ) : null}
         </div>
-        {project.description ? (
-          <p className="line-clamp-3 text-xs leading-relaxed text-muted-foreground">
-            {project.description}
-          </p>
+
+        {project.metrics && project.metrics.length > 0 ? (
+          <div className="flex flex-wrap gap-1.5 pt-1">
+            {project.metrics.map((metric) => (
+              <span
+                key={metric.label}
+                className="rounded-md border border-border/70 bg-background/55 px-2 py-0.5 font-mono text-[11px] font-semibold text-foreground"
+              >
+                {metric.label}
+              </span>
+            ))}
+          </div>
         ) : null}
       </Link>
     </li>
@@ -455,7 +491,7 @@ export function ProjectExplorer({
                     animate={{ opacity: 1, height: "auto" }}
                     exit={{ opacity: 0, height: 0 }}
                     transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    className="mt-3 grid grid-cols-1 gap-4 overflow-hidden md:grid-cols-2 lg:grid-cols-3"
+                    className="mt-3 grid grid-cols-1 gap-4 overflow-hidden md:grid-cols-2"
                   >
                     {group.projects.map((project) => (
                       <WorkRow

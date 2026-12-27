@@ -7,16 +7,17 @@ import (
 )
 
 type Config struct {
-	Port                 string
-	AllowedOrigins       []string
-	SpotifyClientID      string
-	SpotifyClientSecret  string
-	SpotifyRefreshToken  string
-	SpotifyRedirectURI   string
-	AuthAdminSecret      string
-	VSCodeAPISecret      string
-	UpstashRedisURL      string
-	UpstashRedisToken    string
+	Port                string
+	ForceSSL            bool
+	AllowedOrigins      []string
+	SpotifyClientID     string
+	SpotifyClientSecret string
+	SpotifyRefreshToken string
+	SpotifyRedirectURI  string
+	AuthAdminSecret     string
+	VSCodeAPISecret     string
+	UpstashRedisURL     string
+	UpstashRedisToken   string
 }
 
 func loadConfig() Config {
@@ -42,8 +43,11 @@ func loadConfig() Config {
 		redirectURI = "http://127.0.0.1:" + port + "/auth/spotify/callback"
 	}
 
+	forceSSL := strings.EqualFold(strings.TrimSpace(os.Getenv("FORCE_SSL")), "true")
+
 	return Config{
 		Port:                port,
+		ForceSSL:            forceSSL,
 		AllowedOrigins:      origins,
 		SpotifyClientID:     strings.TrimSpace(os.Getenv("SPOTIFY_CLIENT_ID")),
 		SpotifyClientSecret: strings.TrimSpace(os.Getenv("SPOTIFY_CLIENT_SECRET")),

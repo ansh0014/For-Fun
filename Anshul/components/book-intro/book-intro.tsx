@@ -14,6 +14,7 @@ import {
 } from "react";
 import { bookIntroConfig as copy } from "@/config/book-intro";
 import { SeasonalTheme } from "@/components/journal/seasonal-theme";
+import { IntroFlipClock } from "./intro-flip-clock";
 import { IntroRoamingCat } from "./intro-roaming-cat";
 import type { BookRenderer, HitRegion } from "./book-renderer";
 import styles from "./book-intro.module.css";
@@ -266,9 +267,12 @@ export function BookIntro() {
             <SeasonalTheme showSwitcher />
             <header className={styles.header}>
               <span>{copy.initials}</span>
-              <button type="button" onClick={() => finish()}>
-                Skip intro <span aria-hidden>↗</span>
-              </button>
+              <div className={styles.headerActions}>
+                <IntroFlipClock />
+                <button type="button" onClick={() => finish()}>
+                  Skip intro <span aria-hidden>↗</span>
+                </button>
+              </div>
             </header>
             <div
               className={styles.stage}

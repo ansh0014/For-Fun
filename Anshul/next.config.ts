@@ -2,6 +2,16 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
 
+const liveApiOrigin = (() => {
+  const raw = process.env.NEXT_PUBLIC_LIVE_API_URL?.trim();
+  if (!raw) return "";
+  try {
+    return new URL(raw).origin;
+  } catch {
+    return "";
+  }
+})();
+
 const securityHeaders = [
   {
     key: "X-DNS-Prefetch-Control",
@@ -35,7 +45,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https://i.scdn.co https://wsrv.nl https://flagcdn.com https://us.i.posthog.com https://eu.i.posthog.com",
       "font-src 'self' data:",
-      `connect-src 'self'${isDev ? " http://127.0.0.1:8080 http://localhost:8080" : ""} https://*.onrender.com https://api.github.com https://va.vercel-scripts.com https://vitals.vercel-insights.com https://us.i.posthog.com https://us-assets.i.posthog.com https://eu.i.posthog.com https://eu-assets.i.posthog.com`,
+      `connect-src 'self'${isDev ? " http://127.0.0.1:8080 http://localhost:8080" : ""}${liveApiOrigin ? ` ${liveApiOrigin}` : ""} https://*.onrender.com https://api.github.com https://va.vercel-scripts.com https://vitals.vercel-insights.com https://us.i.posthog.com https://us-assets.i.posthog.com https://eu.i.posthog.com https://eu-assets.i.posthog.com`,
       "object-src 'none'",
       "frame-src 'none'",
       "frame-ancestors 'none'",
