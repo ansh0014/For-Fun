@@ -36,11 +36,11 @@ func TestCORSMiddlewareStrict(t *testing.T) {
 
 func TestVSCodePresenceExpiry(t *testing.T) {
 	store := newPresenceStore(Config{})
-	if !store.SetVSCode("Anshul", "go") {
+	if !store.SetVSCode("Anshul", "go", "main.go") {
 		t.Fatal("expected initial SetVSCode to report change")
 	}
 	snap := store.Snapshot()
-	if !snap.VSCode.IsCoding || snap.VSCode.Workspace != "Anshul" || snap.VSCode.Language != "go" {
+	if !snap.VSCode.IsCoding || snap.VSCode.Workspace != "Anshul" || snap.VSCode.Language != "go" || snap.VSCode.File != "main.go" {
 		t.Fatalf("unexpected active snapshot: %+v", snap.VSCode)
 	}
 

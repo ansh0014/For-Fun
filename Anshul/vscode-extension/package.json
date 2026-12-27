@@ -2,7 +2,7 @@
   "name": "portfolio-live-presence",
   "displayName": "Portfolio Live Presence",
   "description": "Minimal, privacy-first heartbeat client pushing active workspace name and language to your portfolio backend.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "anshul-jagota",
   "engines": {
     "vscode": "^1.85.0"

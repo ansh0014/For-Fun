@@ -28,6 +28,7 @@ interface VSCodeStatus {
   isCoding: boolean;
   workspace: string;
   language: string;
+  file?: string;
   startedAt?: string;
   lastHeartbeat: string;
 }
@@ -278,7 +279,11 @@ export function SpotifyWidget() {
         <div className={styles.meta}>
           <span className={styles.title}>Visual Studio Code</span>
           <span className={styles.artist}>
-            {isCoding ? `Coding ${vscode?.language || "code"}` : "Offline / Away"}
+            {isCoding
+              ? vscode?.file
+                ? `Editing ${vscode.file}`
+                : `Coding ${vscode?.language || "code"}`
+              : "Offline / Away"}
           </span>
           {isCoding ? (
             <>

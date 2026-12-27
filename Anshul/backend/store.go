@@ -32,6 +32,7 @@ type VSCodeStatus struct {
 	IsCoding      bool      `json:"isCoding"`
 	Workspace     string    `json:"workspace"`
 	Language      string    `json:"language"`
+	File          string    `json:"file,omitempty"`
 	StartedAt     time.Time `json:"startedAt,omitempty"`
 	LastHeartbeat time.Time `json:"lastHeartbeat"`
 }
@@ -99,6 +100,7 @@ func (s *PresenceStore) Snapshot() PresenceSnapshot {
 		vscode.IsCoding = false
 		vscode.Workspace = ""
 		vscode.Language = ""
+		vscode.File = ""
 		vscode.StartedAt = time.Time{}
 	}
 	return PresenceSnapshot{Spotify: spotify, VSCode: vscode}
@@ -136,7 +138,7 @@ func (s *PresenceStore) SetSpotify(next SpotifyStatus) bool {
 }
 
 // SetVSCode updates active VS Code presence and returns true if visible fields changed.
-func (s *PresenceStore) SetVSCode(workspace, language string) bool {
+func (s *PresenceStore) SetVSCode(workspace, language, file string) bool {
 	now := time.Now().UTC()
 
 	s.mu.Lock()
@@ -154,13 +156,15 @@ func (s *PresenceStore) SetVSCode(workspace, language string) bool {
 		IsCoding:      true,
 		Workspace:     workspace,
 		Language:      language,
+		File:          file,
 		StartedAt:     startedAt,
 		LastHeartbeat: now,
 	}
 
 	changed := !s.vscode.IsCoding ||
 		s.vscode.Workspace != workspace ||
-		s.vscode.Language != language
+		s.vscode.Language != language ||
+		s.vscode.File != file
 	s.vscode = next
 	redis := s.redis
 	s.mu.Unlock()
@@ -185,6 +189,7 @@ func (s *PresenceStore) ExpireVSCodeIfStale() bool {
 		s.vscode.IsCoding = false
 		s.vscode.Workspace = ""
 		s.vscode.Language = ""
+		s.vscode.File = ""
 		s.vscode.StartedAt = time.Time{}
 		return true
 	}

@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path"
 	"strings"
 	"syscall"
 	"time"
@@ -93,6 +94,7 @@ func main() {
 		var payload struct {
 			Workspace string `json:"workspace"`
 			Language  string `json:"language"`
+			File      string `json:"file"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
 			http.Error(w, "invalid json", http.StatusBadRequest)
@@ -100,14 +102,24 @@ func main() {
 		}
 		workspace := strings.TrimSpace(payload.Workspace)
 		language := strings.TrimSpace(payload.Language)
+		file := strings.TrimSpace(payload.File)
+		if file != "" {
+			file = path.Base(strings.ReplaceAll(file, "\\", "/"))
+			if file == "." || file == "/" {
+				file = ""
+			}
+		}
 		if len(workspace) > 80 {
 			workspace = workspace[:80]
 		}
 		if len(language) > 40 {
 			language = language[:40]
 		}
+		if len(file) > 64 {
+			file = file[:64]
+		}
 
-		if store.SetVSCode(workspace, language) {
+		if store.SetVSCode(workspace, language, file) {
 			broker.Broadcast(store.Snapshot())
 		}
 		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})

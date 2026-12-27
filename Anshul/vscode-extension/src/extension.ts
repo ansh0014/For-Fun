@@ -18,12 +18,12 @@ function isSensitiveFile(filePath: string): boolean {
   return SENSITIVE_FILE_PATTERNS.some((pattern) => pattern.test(base));
 }
 
-function getWorkspaceLabel(
+function getWorkspaceInfo(
   editor: vscode.TextEditor,
   privateWorkspaces: string[],
   hideWorkspaceName: boolean,
-): string {
-  if (hideWorkspaceName) return "a private project";
+): { label: string; isPrivate: boolean } {
+  if (hideWorkspaceName) return { label: "a private project", isPrivate: true };
 
   const folder =
     vscode.workspace.getWorkspaceFolder(editor.document.uri) ??
@@ -33,7 +33,7 @@ function getWorkspaceLabel(
   const isPrivate = privateWorkspaces.some(
     (entry) => entry.trim().toLowerCase() === rawName.toLowerCase(),
   );
-  return isPrivate ? "a private project" : rawName;
+  return { label: isPrivate ? "a private project" : rawName, isPrivate };
 }
 
 export function activate(context: vscode.ExtensionContext): void {
@@ -59,15 +59,17 @@ export function activate(context: vscode.ExtensionContext): void {
 
     if (!endpointUrl || !apiSecret) return;
 
-    // Privacy: ONLY send root workspace folder name (or masked label) and languageId.
+    // Privacy: ONLY send root workspace folder name, languageId, and safe basename (never full paths or contents).
+    const workspaceInfo = getWorkspaceInfo(editor, privateWorkspaces, hideWorkspaceName);
     const payload = {
-      workspace: getWorkspaceLabel(editor, privateWorkspaces, hideWorkspaceName),
+      workspace: workspaceInfo.label,
       language: doc.languageId || "text",
+      file: workspaceInfo.isPrivate ? "" : path.basename(doc.uri.fsPath),
     };
 
     try {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 5000);
+      const timeout = setTimeout(() => controller.abort(), 15000);
       const response = await fetch(endpointUrl, {
         method: "POST",
         headers: {
