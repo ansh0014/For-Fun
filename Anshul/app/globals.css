@@ -72,6 +72,17 @@
   }
 }
 
+/* Pre-paint curtain on "/" (without #hash) so the main page never flashes
+   before the 3D Book Intro dialog hydrates and opens on the top layer. */
+html[data-book-intro="pending"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--palette-peach);
+  pointer-events: none;
+}
+
 /* Both saved theme preferences use warm paper, never a black canvas.
    The alternate preference subtly deepens the paper and card surfaces. */
 :root, .dark {

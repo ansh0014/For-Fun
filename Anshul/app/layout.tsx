@@ -199,6 +199,11 @@ export default function RootLayout({
     >
       <head>
         <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(location.pathname==="/"&&!location.hash){document.documentElement.dataset.bookIntro="pending";setTimeout(function(){delete document.documentElement.dataset.bookIntro;},3500);}}catch(e){}`,
+          }}
+        />
+        <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />

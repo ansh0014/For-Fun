@@ -94,13 +94,17 @@ export function BookIntro() {
   }, []);
 
   useEffect(() => {
-    if (!active) return;
+    if (!active) {
+      delete document.documentElement.dataset.bookIntro;
+      return;
+    }
     const element = dialog.current!;
     const previous = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
     const generation = ++session.current;
     document.body.style.overflow = "hidden";
     element.showModal();
+    delete document.documentElement.dataset.bookIntro;
     return () => {
       session.current = generation + 1;
       exitAnimation.current?.cancel();
