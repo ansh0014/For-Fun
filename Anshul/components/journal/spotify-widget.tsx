@@ -77,6 +77,8 @@ export function SpotifyWidget() {
 
     let cancelled = false;
     let pollTimer: ReturnType<typeof setInterval> | null = null;
+    let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+    let reconnectDelay = 5000;
     let source: EventSource | null = null;
 
     const applySnapshot = (payload: PresencePayload) => {
@@ -107,37 +109,87 @@ export function SpotifyWidget() {
       }
     };
 
+    const stopPollingFallback = () => {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    };
+
     const startPollingFallback = () => {
       if (pollTimer) return;
       void fetchStatus();
       pollTimer = setInterval(() => {
         void fetchStatus();
-      }, 25000);
+      }, 12000);
     };
 
-    try {
-      source = new EventSource(`${base}/api/stream`);
-      source.addEventListener("status", (event) => {
-        try {
-          const data = JSON.parse((event as MessageEvent<string>).data) as PresencePayload;
-          applySnapshot(data);
-        } catch {
-          // Ignore malformed event payloads.
-        }
-      });
-      source.onerror = () => {
-        source?.close();
-        source = null;
+    const connectSSE = () => {
+      if (cancelled || source) return;
+      try {
+        const es = new EventSource(`${base}/api/stream`);
+        source = es;
+
+        es.onopen = () => {
+          reconnectDelay = 5000;
+          stopPollingFallback();
+        };
+
+        es.addEventListener("status", (event) => {
+          reconnectDelay = 5000;
+          stopPollingFallback();
+          try {
+            const data = JSON.parse((event as MessageEvent<string>).data) as PresencePayload;
+            applySnapshot(data);
+          } catch {
+            // Ignore malformed event payloads.
+          }
+        });
+
+        es.onerror = () => {
+          es.close();
+          if (source === es) source = null;
+          startPollingFallback();
+          if (!cancelled && !reconnectTimer) {
+            const delay = reconnectDelay;
+            reconnectDelay = Math.min(reconnectDelay * 2, 30000);
+            reconnectTimer = setTimeout(() => {
+              reconnectTimer = null;
+              if (!document.hidden) connectSSE();
+            }, delay);
+          }
+        };
+      } catch {
         startPollingFallback();
-      };
-    } catch {
-      startPollingFallback();
-    }
+      }
+    };
+
+    const handleResume = () => {
+      if (document.hidden) return;
+      void fetchStatus();
+      if (!source) {
+        if (reconnectTimer) {
+          clearTimeout(reconnectTimer);
+          reconnectTimer = null;
+        }
+        reconnectDelay = 5000;
+        connectSSE();
+      }
+    };
+
+    void fetchStatus();
+    connectSSE();
+    document.addEventListener("visibilitychange", handleResume);
+    window.addEventListener("focus", handleResume);
 
     return () => {
       cancelled = true;
+      document.removeEventListener("visibilitychange", handleResume);
+      window.removeEventListener("focus", handleResume);
       source?.close();
-      if (pollTimer) clearInterval(pollTimer);
+      source = null;
+      stopPollingFallback();
+      if (reconnectTimer) clearTimeout(reconnectTimer);
     };
   }, []);
 
