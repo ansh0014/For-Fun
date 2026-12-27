@@ -1,6 +1,6 @@
 import { BottomNav } from "@/components/landing/bottom-nav";
 import { CatCompanion } from "@/components/journal/cat-companion";
-import { Petals } from "@/components/journal/petals";
+import { SeasonalTheme } from "@/components/journal/seasonal-theme";
 import { PostHogProvider } from "@/components/shared/posthog-provider";
 import { SiteHeader } from "@/components/shared/site-header";
 import { ThemeProvider } from "@/components/shared/theme-provider";
@@ -9,7 +9,7 @@ import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { Analytics } from "@vercel/analytics/next";
 import { Metadata, Viewport } from "next";
-import { DM_Sans, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Bricolage_Grotesque, DM_Sans, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -25,6 +25,13 @@ export const viewport: Viewport = {
 const DmSans = DM_Sans({
   subsets: ["latin"],
   variable: "--font-sans",
+  display: "swap",
+});
+
+const bricolageGrotesque = Bricolage_Grotesque({
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  variable: "--font-heading",
   display: "swap",
 });
 
@@ -185,6 +192,7 @@ export default function RootLayout({
       className={cn(
         "bg-background font-sans",
         DmSans.variable,
+        bricolageGrotesque.variable,
         instrumentSerif.variable,
       )}
       suppressHydrationWarning
@@ -204,7 +212,7 @@ export default function RootLayout({
         <ThemeProvider>
           <TooltipProvider>
             <PostHogProvider>
-              <Petals />
+              <SeasonalTheme />
               <SiteHeader />
               <CatCompanion />
               <div className="journal-shell relative z-10 mx-auto w-full max-w-[var(--frame-max-w)]">

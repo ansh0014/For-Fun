@@ -1,62 +1,95 @@
 "use client";
 
+import { SpotifyWidget } from "@/components/journal/spotify-widget";
 import { Logo } from "@/components/shared/logo";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { Mail } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { FaLinkedin } from "react-icons/fa";
+import { SiGithub, SiLeetcode, SiMedium } from "react-icons/si";
 
-/**
- * Sticky floating header shared by every route.
- *
- * Lives at the layout level so the brand logo (left) and actions (right) —
- * GitHub star pill + theme toggle — appear on `/`, `/project/[id]`, and
- * `/components/[id]`. The width comes from `--frame-max-w` so the header stays
- * aligned with the centered main column even on routes that widen it, like
- * `/components` in card view.
- */
+const TOP_LINKS = [
+  {
+    label: "GitHub",
+    href: "https://github.com/ansh0014",
+    icon: <SiGithub size={16} aria-hidden="true" />,
+  },
+  {
+    label: "LeetCode",
+    href: "https://leetcode.com/u/Anshul_Jagota/",
+    icon: <SiLeetcode size={16} aria-hidden="true" />,
+  },
+  {
+    label: "Medium",
+    href: "https://anshuljagota.medium.com",
+    icon: <SiMedium size={16} aria-hidden="true" />,
+  },
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/in/anshul-jagota-7a4a80323",
+    external: true,
+    icon: <FaLinkedin size={16} aria-hidden="true" />,
+  },
+  {
+    label: "Email",
+    href: "mailto:anshuljagota03@gmail.com",
+    external: false,
+    icon: <Mail size={16} aria-hidden="true" />,
+  },
+] as const;
+
 export function SiteHeader() {
-  const pathname = usePathname();
-  const isComponentsRoute =
-    pathname === "/components" || pathname.startsWith("/components/");
-
   return (
-    <header className="sticky top-3 sm:top-4 z-40 mx-auto mb-2 flex w-full max-w-[var(--frame-max-w)] items-center justify-between px-6 pointer-events-none">
-      <div className="pointer-events-auto flex h-8 items-center overflow-hidden rounded-md border border-border/60 bg-background text-muted-foreground shadow-xs ">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Link
-              href="/"
-              aria-label="Home"
-              className="flex size-8 items-center justify-center rounded-md outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
-            >
-              <Logo size={18} />
-            </Link>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p>Home</p>
-          </TooltipContent>
-        </Tooltip>
-        {isComponentsRoute ? (
-          <>
-            <span aria-hidden="true" className="h-3 w-px bg-border/60" />
-            <Tooltip>
+    <header className="relative z-40 mx-auto mb-3 flex w-full max-w-[var(--frame-max-w)] flex-wrap items-center justify-between gap-3 px-6 pt-4 sm:pt-5 pointer-events-none">
+      <div className="pointer-events-auto flex items-center gap-2.5">
+        <div className="glass-card flex h-10 items-center overflow-hidden rounded-xl text-muted-foreground">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Link
+                href="/"
+                aria-label="Home"
+                className="flex size-10 items-center justify-center rounded-xl outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
+              >
+                <Logo size={20} />
+              </Link>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Home</p>
+            </TooltipContent>
+          </Tooltip>
+        </div>
+
+        <nav
+          aria-label="Social links"
+          className="glass-card flex h-10 items-center divide-x divide-border/50 overflow-hidden rounded-xl text-muted-foreground"
+        >
+          {TOP_LINKS.map((item) => (
+            <Tooltip key={item.label}>
               <TooltipTrigger asChild>
-                <Link
-                  href="/components"
-                  aria-label="Components"
-                  className="flex h-8 items-center justify-center rounded-md px-2.5 font-mono text-[10px] font-medium leading-none outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
+                <a
+                  href={item.href}
+                  target={"external" in item && !item.external ? undefined : "_blank"}
+                  rel={"external" in item && !item.external ? undefined : "noopener noreferrer"}
+                  aria-label={item.label}
+                  className="flex size-10 items-center justify-center transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
                 >
-                  UI
-                </Link>
+                  {item.icon}
+                </a>
               </TooltipTrigger>
-              <TooltipContent><p>Components</p></TooltipContent>
+              <TooltipContent>
+                <p>{item.label}</p>
+              </TooltipContent>
             </Tooltip>
-          </>
-        ) : null}
+          ))}
+        </nav>
+      </div>
+
+      <div className="pointer-events-auto">
+        <SpotifyWidget />
       </div>
     </header>
   );

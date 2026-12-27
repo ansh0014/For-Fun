@@ -8,6 +8,22 @@ export const projectsSectionConfig = {
 
 export const projectsConfig: Project[] = [
   {
+    id: "spec-gate",
+    title: "SpecGate - Spec-Driven API & Policy Gateway (Coming Soon)",
+    description:
+      "Currently building a lightweight spec-driven API gateway and contract enforcement layer that validates schemas, rate limits, and routing policies at the edge before traffic reaches backend services.",
+    content:
+      "## Status\nCurrently in active development — coming soon.\n\n## Vision\nSpecGate enforces OpenAPI/schema contracts, authentication, and traffic policies directly at the gateway layer so invalid or abusive traffic is rejected before hitting downstream microservices.\n\n## Planned Stack\nBuilt with Go, Kubernetes, Docker, and AWS with low-overhead request validation and real-time observability.",
+    image: "/agentpay.webp",
+    imageAlt: "SpecGate API and policy gateway preview",
+    tags: ["Go", "Kubernetes", "Docker", "AWS", "API Gateway"],
+    year: 2026,
+    status: "building",
+    category: "Backend & Infrastructure",
+    order: 0,
+    enabled: true,
+  },
+  {
     id: "quant-trade",
     title: "QuantTrade - Polyglot HFT Simulation Platform",
     description:

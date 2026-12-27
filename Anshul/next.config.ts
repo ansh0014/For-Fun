@@ -35,7 +35,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https://i.scdn.co https://wsrv.nl https://flagcdn.com https://us.i.posthog.com https://eu.i.posthog.com",
       "font-src 'self' data:",
-      "connect-src 'self' https://api.github.com https://va.vercel-scripts.com https://vitals.vercel-insights.com https://us.i.posthog.com https://us-assets.i.posthog.com https://eu.i.posthog.com https://eu-assets.i.posthog.com",
+      `connect-src 'self'${isDev ? " http://127.0.0.1:8080 http://localhost:8080" : ""} https://*.onrender.com https://api.github.com https://va.vercel-scripts.com https://vitals.vercel-insights.com https://us.i.posthog.com https://us-assets.i.posthog.com https://eu.i.posthog.com https://eu-assets.i.posthog.com`,
       "object-src 'none'",
       "frame-src 'none'",
       "frame-ancestors 'none'",

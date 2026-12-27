@@ -11,22 +11,22 @@ export const aboutGreetings: AboutGreetings = {
 
 export const aboutItems: AboutItem[] = [
   {
-    id: "build",
-    lead: "I'm Anshul, and I build backend systems",
+    id: "open-source",
+    lead: "Open source",
     illustration: "browser",
-    body: "that combine performance, reliability, and clear engineering trade-offs.",
+    body: "Actively contributing to Apache Camel K and Camel Monitor.",
   },
   {
-    id: "learn",
-    lead: "I enjoy distributed systems, cloud-native platforms, and system design",
+    id: "kubernetes",
+    lead: "Deployment and Kubernetes",
     illustration: "notebook",
-    body: "with hands-on work in Go, C++, Python, Kafka, Docker, and Kubernetes.",
+    body: "I love shipping software and seeing how it behaves in a cluster. Hands-on with Go, C++, Python, Kafka, Docker, and AWS.",
   },
   {
-    id: "solve",
-    lead: "I sharpen my problem-solving skills through competitive programming",
+    id: "problem-solving",
+    lead: "Problem solving",
     illustration: "plane",
-    body: "with 550+ LeetCode problems solved, a 1900+ Knight rating, and a global contest rank of 438.",
+    body: "550+ LeetCode problems, 1900+ Knight rating, global contest rank 438.",
   },
 ];
 
@@ -83,8 +83,8 @@ export const siteConfig: PortfolioConfig = {
     location: { label: "Patiala, India", timeZone: "Asia/Kolkata" },
     githubUsername: "ansh0014",
   },
-  sectionOrder: ["about", "experience", "projects", "bookmarks", "skills", "certifications", "github", "socials", "contact"],
-  sectionFlags: { socials: true, skills: true, about: true, projects: true, bookmarks: true, certifications: true, experience: true, services: false, workflow: false, github: true, testimonials: false, contact: true },
+  sectionOrder: ["about", "experience", "projects", "bookmarks", "skills", "certifications", "github"],
+  sectionFlags: { socials: false, skills: true, about: true, projects: true, bookmarks: true, certifications: true, experience: true, services: false, workflow: false, github: true, testimonials: false, contact: false },
   banner: {
     imageSrc: "/images/profile-banner-cutout.webp",
     imageAlt: "Paper cutouts of a keyboard, notebook, paper plane, and coffee cup",
@@ -108,16 +108,11 @@ export const siteConfig: PortfolioConfig = {
     title: "Open Source",
     items: [
       {
-        id: "nats-server-8833",
-        title: "NATS Server — Instant message-size limit updates",
-        domain: "nats-io/nats-server • PR #8833 (Go)",
-        url: "https://github.com/nats-io/nats-server/pull/8833",
-        icon: FaGithub,
-      },
-      {
         id: "camel-k-6904",
         title: "Apache Camel K — ActiveMQ KEDA autoscaling discovery",
         domain: "apache/camel-k • PR #6904 (Go, Kubernetes)",
+        description:
+          "Added ActiveMQ autoscaling discovery to KEDA support so Camel K integrations can autoscale cleanly on queue depth in Kubernetes.",
         url: "https://github.com/apache/camel-k/pull/6904",
         icon: FaGithub,
       },
@@ -125,6 +120,8 @@ export const siteConfig: PortfolioConfig = {
         id: "camel-k-6969",
         title: "Apache Camel K — Secure operator metrics endpoint by default",
         domain: "apache/camel-k • PR #6969 (Go, Kubernetes)",
+        description:
+          "Hardened the Camel K operator by securing its Prometheus metrics endpoint by default with Kubernetes RBAC authentication.",
         url: "https://github.com/apache/camel-k/pull/6969",
         icon: FaGithub,
       },
@@ -132,7 +129,18 @@ export const siteConfig: PortfolioConfig = {
         id: "camel-monitor-388",
         title: "Camel Monitor Operator — End-to-end deployment test",
         domain: "camel-tooling/camel-monitor-operator • PR #388 (Go)",
+        description:
+          "Added end-to-end test coverage for Kubernetes deployments running without metrics or health endpoints to prevent operator regressions.",
         url: "https://github.com/camel-tooling/camel-monitor-operator/pull/388",
+        icon: FaGithub,
+      },
+      {
+        id: "nats-server-8833",
+        title: "NATS Server — Instant message-size limit notifications",
+        domain: "nats-io/nats-server • PR #8833 (Go)",
+        description:
+          "Fixed a bug where connected clients kept using stale max-payload limits after reload; the server now notifies apps instantly with full test coverage.",
+        url: "https://github.com/nats-io/nats-server/pull/8833",
         icon: FaGithub,
       },
     ],

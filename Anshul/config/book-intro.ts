@@ -11,6 +11,6 @@ export const bookIntroConfig = {
     { title: "Projects", target: "projects", description: "Ideas made tangible. Explore the systems I have designed and built." },
     { title: "Skills", target: "skills", description: "The tools of my craft. Languages, platforms, and technologies I work with." },
     { title: "Research", target: "bookmarks", description: "Learning through open source. Explore my existing contributions and engineering investigations." },
-    { title: "Contact", target: "contact", description: "The next chapter starts with a conversation. Let's build something thoughtful." },
+    { title: "Contact", target: "hero", description: "The next chapter starts with a conversation. Let's build something thoughtful." },
   ],
 };

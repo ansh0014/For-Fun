@@ -13,7 +13,7 @@ import {
   type ReactNode,
 } from "react";
 import { bookIntroConfig as copy } from "@/config/book-intro";
-import { Petals } from "@/components/journal/petals";
+import { SeasonalTheme } from "@/components/journal/seasonal-theme";
 import { IntroRoamingCat } from "./intro-roaming-cat";
 import type { BookRenderer, HitRegion } from "./book-renderer";
 import styles from "./book-intro.module.css";
@@ -263,7 +263,7 @@ export function BookIntro() {
               finish();
             }}
           >
-            <Petals />
+            <SeasonalTheme showSwitcher />
             <header className={styles.header}>
               <span>{copy.initials}</span>
               <button type="button" onClick={() => finish()}>
