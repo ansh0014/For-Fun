@@ -9,7 +9,12 @@ import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { Analytics } from "@vercel/analytics/next";
 import { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, DM_Sans, Geist_Mono, Instrument_Serif } from "next/font/google";
+import {
+  Bricolage_Grotesque,
+  DM_Sans,
+  Geist_Mono,
+  Instrument_Serif,
+} from "next/font/google";
 import "./globals.css";
 
 export const viewport: Viewport = {

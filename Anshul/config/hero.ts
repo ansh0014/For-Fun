@@ -4,7 +4,7 @@ import { MdWavingHand } from "react-icons/md";
 export const heroConfig: HeroConfig = {
   greeting: "Hello, I'm Anshul Jagota",
   waveEmoji: MdWavingHand,
-  headlineBefore: "I build systems that scale, and don't fall over.",
+  headlineBefore: "I Build Systems That Scale, and Don't Fall Over.",
   highlightedPhrases: [""],
   headlineAfter: "",
   description:

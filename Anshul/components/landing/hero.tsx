@@ -30,10 +30,11 @@ export function Hero() {
         {heroConfig.greeting}
       </p>
       <h1
-        className="max-w-5xl font-extrabold not-italic tracking-[-0.03em] text-foreground [text-wrap:balance]"
+        className="max-w-5xl font-bold not-italic tracking-[-0.04em] text-foreground [text-wrap:balance]"
         style={{
+          fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
           fontSize: "clamp(2.5rem, 6vw, 5rem)",
-          lineHeight: 1.05,
+          lineHeight: 1.03,
         }}
       >
         {heroConfig.headlineBefore}
