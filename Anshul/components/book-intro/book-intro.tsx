@@ -225,17 +225,7 @@ export function BookIntro() {
     <div className={styles.fallback} data-phase={phase}>
       <h1>{phase === "open" ? (page ? chapter.title : copy.greeting) : copy.title}</h1>
       <p>{phase === "open" ? (page ? chapter.description : copy.introduction) : copy.subtitle}</p>
-      {phase === "open" ? (
-        catalogue
-      ) : (
-        <button
-          onClick={() => {
-            setPhase("open");
-          }}
-        >
-          Open the journal ↗
-        </button>
-      )}
+      {phase === "open" && catalogue}
       <p className={styles.signature}>{copy.initials}</p>
     </div>
   );
@@ -268,11 +258,11 @@ export function BookIntro() {
               finish();
             }}
           >
-            <SeasonalTheme showSwitcher />
+            {!isMobile && <SeasonalTheme showSwitcher />}
             <header className={styles.header}>
               <span>{copy.initials}</span>
               <div className={styles.headerActions}>
-                <IntroFlipClock />
+                {!isMobile && <IntroFlipClock />}
                 <button type="button" onClick={() => finish()}>
                   Skip intro <span aria-hidden>↗</span>
                 </button>
@@ -320,7 +310,7 @@ export function BookIntro() {
                   </article>
                 </>
               )}
-              <IntroRoamingCat />
+              {!isMobile && <IntroRoamingCat />}
             </div>
             <footer className={styles.footer}>
               {(phase === "closed" || (fallbackMode && phase === "loading")) && (

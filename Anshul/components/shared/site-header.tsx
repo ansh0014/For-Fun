@@ -54,7 +54,7 @@ export function SiteHeader() {
                 aria-label="Home"
                 className="flex size-10 items-center justify-center rounded-xl outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
               >
-                <Logo size={20} />
+                <Logo size={40} />
               </Link>
             </TooltipTrigger>
             <TooltipContent>

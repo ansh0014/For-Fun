@@ -57,10 +57,21 @@
 @keyframes introToyPop { from { opacity: 0; transform: scale(0.5) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 @keyframes introToyBounce { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 40% { transform: translate(4px, -9px) rotate(12deg); } 75% { transform: translate(-2px, 1px) rotate(-6deg); } }
 @media (max-width: 600px) {
+  .dialog { overflow-y: auto; overscroll-behavior: contain; }
+  .dialog[open] { display: grid; grid-template-rows: auto auto auto; align-content: safe center; gap: 20px; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+  .header { align-self: start; }
+  .stage { flex: none; min-height: 0; }
+  .fallback { width: min(360px, calc(100% - 48px)); max-height: none; overflow: visible; margin: 0 auto; padding: clamp(24px, 7vw, 36px); }
+  .fallback h1 { font-size: clamp(32px, 9vw, 44px); line-height: 1.12; }
+  .fallback p { font-size: 14px; }
+  .fallback[data-phase="open"] { background: var(--palette-peach); color: var(--palette-brown); }
+  .fallback[data-phase="open"] h1, .fallback[data-phase="open"] button { color: var(--palette-brown); }
+  .fallback[data-phase="open"] button { border-bottom: 1px solid var(--palette-beige); }
+  .fallback[data-phase="open"] button:focus-visible { outline-color: var(--palette-brown); }
   .roamingCat { width: 68px; height: 68px; }
   .roamingToy { width: 34px; height: 34px; margin-bottom: 8px; }
   .header { padding: 12px 18px 0; }
-  .footer { min-height: 90px; gap: 0; }
+  .footer { min-height: 0; gap: 8px; padding: 0 20px; }
   .pageControls { gap: 24px; }
   .explore { flex-basis: 100%; }
   .hitRegions { display: none; }
