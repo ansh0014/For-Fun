@@ -26,9 +26,17 @@ jobs:
     defaults:
       run:
         working-directory: Anshul/backend
+    permissions:
+      contents: read
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Checkout repository (SHA-256 compatible)
+        working-directory: ${{ github.workspace }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rm -rf ./* ./.[!.]* 2>/dev/null || true
+          git clone --depth=1 --branch "${GITHUB_REF_NAME:-main}" "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git log -1 --oneline
 
       - name: Set up Go
         uses: actions/setup-go@v5
@@ -51,9 +59,17 @@ jobs:
     defaults:
       run:
         working-directory: Anshul
+    permissions:
+      contents: read
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Checkout repository (SHA-256 compatible)
+        working-directory: ${{ github.workspace }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rm -rf ./* ./.[!.]* 2>/dev/null || true
+          git clone --depth=1 --branch "${GITHUB_REF_NAME:-main}" "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git log -1 --oneline
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
