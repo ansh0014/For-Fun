@@ -53,8 +53,8 @@ export const siteConfig: PortfolioConfig = {
     locale: "en_IN",
     ogImage: { url: "/opengraph-image", width: 1200, height: 630, alt: "Anshul Jagota - Software Engineer" },
     twitterCreator: "",
-    icon: "/favicon.svg",
-    appleIcon: "/apple-touch-icon.png",
+    icon: "/portrait-icon.png",
+    appleIcon: "/apple-touch-icon.png?v=portrait",
     googleVerification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ?? "",
     manifest: {
       name: "Anshul Jagota - Software Engineer",
@@ -65,9 +65,9 @@ export const siteConfig: PortfolioConfig = {
       background_color: "#FDE6D8",
       theme_color: "#FDE6D8",
       icons: [
-        { src: "/favicon.ico", sizes: "any", type: "image/x-icon" },
-        { src: "/android-chrome-192x192.png", sizes: "192x192", type: "image/png" },
-        { src: "/android-chrome-512x512.png", sizes: "512x512", type: "image/png" },
+        { src: "/portrait-icon.png", sizes: "64x64", type: "image/png" },
+        { src: "/android-chrome-192x192.png?v=portrait", sizes: "192x192", type: "image/png" },
+        { src: "/android-chrome-512x512.png?v=portrait", sizes: "512x512", type: "image/png" },
       ],
     },
     robots: { rules: { userAgent: "*", allow: "/" }, sitemap: "https://ansh0014.github.io/sitemap.xml" },

@@ -8,7 +8,7 @@ export interface LogoProps {
 export function Logo({ size = 40, className }: LogoProps) {
   return (
     <Image
-      src="/images/journal/profile-avatar.webp"
+      src="/images/journal/portrait-logo.webp"
       alt=""
       width={size}
       height={size}
