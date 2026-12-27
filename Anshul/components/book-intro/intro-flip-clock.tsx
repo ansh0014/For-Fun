@@ -32,37 +32,37 @@ function getClockSnapshot() {
 const getServerClockSnapshot = () => "";
 
 function FlipTile({ value, label }: { value: string; label: string }) {
-  const [display, setDisplay] = useState({ current: value, prev: value, flipping: false });
+  const [display, setDisplay] = useState({ shown: value, prev: value, flipping: false });
 
-  if (value !== display.current) {
-    setDisplay({ current: value, prev: display.current, flipping: true });
+  if (value !== display.shown) {
+    setDisplay({ shown: value, prev: display.shown, flipping: true });
   }
 
   useEffect(() => {
     if (!display.flipping) return;
     const timer = window.setTimeout(() => {
-      setDisplay((state) => ({ ...state, prev: state.current, flipping: false }));
+      setDisplay((state) => ({ ...state, prev: state.shown, flipping: false }));
     }, 520);
     return () => window.clearTimeout(timer);
-  }, [display.flipping, display.current]);
+  }, [display.flipping, display.shown]);
 
   return (
-    <div className={styles.tile} aria-label={`${display.current} ${label}`}>
+    <div className={styles.tile} aria-label={`${display.shown} ${label}`}>
       <div className={styles.upper} aria-hidden="true">
-        <span>{display.current}</span>
+        <span>{display.shown}</span>
       </div>
 
       <div className={styles.lower} aria-hidden="true">
-        <span>{display.flipping ? display.prev : display.current}</span>
+        <span>{display.flipping ? display.prev : display.shown}</span>
       </div>
 
       {display.flipping ? (
         <>
-          <div key={`top-${display.current}`} className={styles.flapTop} aria-hidden="true">
+          <div key={`top-${display.shown}`} className={styles.flapTop} aria-hidden="true">
             <span>{display.prev}</span>
           </div>
-          <div key={`bot-${display.current}`} className={styles.flapBottom} aria-hidden="true">
-            <span>{display.current}</span>
+          <div key={`bot-${display.shown}`} className={styles.flapBottom} aria-hidden="true">
+            <span>{display.shown}</span>
           </div>
         </>
       ) : null}

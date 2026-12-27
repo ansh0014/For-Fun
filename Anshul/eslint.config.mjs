@@ -21,6 +21,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "vscode-extension/**",
+    "backend/**",
     ".workbuddy-ai/**",
     // Scratch artifacts from local registry install tests and debug dumps.
     ".tmp-registry-consumer-*/**",

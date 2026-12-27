@@ -152,6 +152,16 @@ function spawnParticle(season: Season, width: number, height: number, randomY: b
   };
 }
 
+function updateSharedSeason(next: Season | "auto") {
+  sharedSeason = next;
+  notifyThemeChange();
+}
+
+function updateSharedTime(next: TimeOfDay | "auto") {
+  sharedTime = next;
+  notifyThemeChange();
+}
+
 export function SeasonalTheme({ showSwitcher = false }: { showSwitcher?: boolean }) {
   const [seasonOverride, setSeasonOverrideState] = useState<Season | "auto">(sharedSeason);
   const [timeOverride, setTimeOverrideState] = useState<TimeOfDay | "auto">(sharedTime);
@@ -164,15 +174,13 @@ export function SeasonalTheme({ showSwitcher = false }: { showSwitcher?: boolean
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const setSeasonOverride = (next: Season | "auto") => {
-    sharedSeason = next;
     setSeasonOverrideState(next);
-    notifyThemeChange();
+    updateSharedSeason(next);
   };
 
   const setTimeOverride = (next: TimeOfDay | "auto") => {
-    sharedTime = next;
     setTimeOverrideState(next);
-    notifyThemeChange();
+    updateSharedTime(next);
   };
 
   useEffect(() => {
