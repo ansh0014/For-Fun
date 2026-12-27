@@ -1,0 +1,101 @@
+"use client";
+
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { gsap } from "gsap";
+import { journalConfig } from "@/config/journal";
+import { useCatPreferences } from "./cat-preferences";
+import styles from "./cat-companion.module.css";
+
+type CatState = "walk" | "run" | "sit" | "sleep" | "stretch" | "play";
+const rows: Record<CatState, number> = { walk: 0, run: 1, sit: 2, sleep: 3, stretch: 4, play: 5 };
+
+/** Right-side cat on the main page (About & chapters): curls up sleeping when idle and moves & plays as you scroll down. */
+export function CatCompanion() {
+  const { hidden, paused, reduced } = useCatPreferences();
+  const [state, setState] = useState<CatState>("sleep");
+  const [frame, setFrame] = useState(0);
+  const cat = useRef<HTMLButtonElement>(null);
+  const active = !hidden && !paused && !reduced;
+
+  useEffect(() => {
+    if (!active) return;
+    let idleTimer: ReturnType<typeof setTimeout> | undefined;
+    let sleepTimer: ReturnType<typeof setTimeout> | undefined;
+    let animation: gsap.core.Tween | undefined;
+    let previousY = window.scrollY;
+
+    const onScroll = () => {
+      const currentY = window.scrollY;
+      const delta = currentY - previousY;
+      previousY = currentY;
+      if (Math.abs(delta) < 2) return;
+
+      // Play/run/walk along the right edge as the user scrolls down through About & sections.
+      setState(Math.abs(delta) > 70 ? "run" : delta > 0 ? "play" : "walk");
+      clearTimeout(idleTimer);
+      clearTimeout(sleepTimer);
+
+      if (cat.current) {
+        animation?.kill();
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0, currentY / maxScroll));
+        const travel = Math.max(120, window.innerHeight * 0.56);
+        animation = gsap.to(cat.current, {
+          y: progress * travel,
+          duration: 0.55,
+          ease: "power2.out",
+        });
+      }
+
+      idleTimer = setTimeout(() => setState("stretch"), 1000);
+      sleepTimer = setTimeout(() => setState("sleep"), 2300);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      clearTimeout(idleTimer);
+      clearTimeout(sleepTimer);
+      animation?.kill();
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [active]);
+
+  useEffect(() => {
+    if (!active) return;
+    const speed =
+      state === "run" ? 140 : state === "play" ? 230 : state === "walk" ? 220 : state === "stretch" ? 420 : 860;
+    const interval = setInterval(() => {
+      if (!document.hidden) setFrame((value) => (value + 1) % 4);
+    }, speed);
+    return () => clearInterval(interval);
+  }, [active, state]);
+
+  if (hidden) return null;
+
+  return (
+    <aside className={styles.companion} aria-label="Right-side scroll cat">
+      <button
+        ref={cat}
+        type="button"
+        className={styles.cat}
+        data-state={reduced ? "sleep" : state}
+        aria-label="Play with the right-side cat"
+        onClick={() => {
+          if (!active) return;
+          setState("play");
+          setFrame(0);
+        }}
+      >
+        <span
+          className={styles.sprite}
+          style={
+            {
+              backgroundImage: `url(${journalConfig.sprites})`,
+              backgroundPosition: `${((active ? frame : 0) * 100) / 3}% ${rows[reduced ? "sleep" : state] * 20}%`,
+            } as CSSProperties
+          }
+        />
+      </button>
+    </aside>
+  );
+}

@@ -1,0 +1,28 @@
+.story { width: 100%; max-width: 1120px; margin: 32px auto 0; color: var(--palette-brown); }
+.stage { position: relative; height: clamp(320px, 32vw, 380px); isolation: isolate; }
+.dialogue { position: absolute; top: 12%; left: 32%; width: min(390px, 59%); z-index: 2; padding: 16px 20px; background: var(--palette-pink); border-radius: 18px; }
+.dialogue::before { content: ""; position: absolute; left: -12px; top: 42%; width: 18px; height: 18px; background: var(--palette-pink); clip-path: polygon(100% 0, 100% 100%, 0 65%); }
+.dialogue p { font-family: var(--font-serif), Georgia, serif; font-size: clamp(21px, 2.3vw, 27px); line-height: 1.2; min-height: 2.4em; margin: 0; }
+.fallback { position: absolute; bottom: 0; width: 100%; aspect-ratio: 3 / 1; }
+.fallback img { object-fit: contain; }
+.stage[data-animated="true"] .fallback { visibility: hidden; }
+.cast { position: absolute; inset: 0; pointer-events: none; }
+.makima { position: absolute; width: clamp(220px, 28vw, 310px); aspect-ratio: 1; left: 0; bottom: 7%; background-repeat: no-repeat; background-size: 200% 100%; }
+.cat { position: absolute; width: clamp(135px, 17vw, 190px); aspect-ratio: 1; bottom: -1%; left: 24%; }
+.catSprite { position: relative; width: 100%; height: 100%; background-size: 400% 200%; background-position: 0 100%; background-repeat: no-repeat; transform-origin: 50% 90%; }
+.crab { position: absolute; width: clamp(60px, 8vw, 90px); aspect-ratio: 1.5; bottom: 4%; left: 90%; opacity: 0; background-size: contain; background-repeat: no-repeat; }
+.language { display: flex; align-items: center; gap: 8px; font-size: 11px; margin-top: 10px; }
+.language svg { width: 30px; height: 22px; }
+.controls { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.controls button { min-height: 40px; padding: 7px 12px; border-radius: 8px; color: var(--palette-brown); background: transparent; font-size: 12px; cursor: pointer; touch-action: manipulation; }
+.controls button[aria-pressed="true"] { background: var(--palette-pink); }
+.controls button:hover { background: var(--palette-beige); }
+.controls button:focus-visible { outline: 2px solid var(--palette-brown); outline-offset: 3px; }
+@media (max-width: 767px) {
+  .stage { height: auto; padding-top: 145px; padding-bottom: 33.333%; }
+  .dialogue { top: 0; left: 0; width: 100%; padding: 12px 16px; }
+  .dialogue::before { display: none; }
+  .dialogue p { font-size: 21px; min-height: 2.3em; }
+  .language svg { width: 28px; height: 24px; }
+  .controls { gap: 3px; }
+}
