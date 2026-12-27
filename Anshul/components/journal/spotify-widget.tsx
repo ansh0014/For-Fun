@@ -28,6 +28,7 @@ interface VSCodeStatus {
   isCoding: boolean;
   workspace: string;
   language: string;
+  startedAt?: string;
   lastHeartbeat: string;
 }
 
@@ -90,10 +91,15 @@ export function SpotifyWidget() {
       if (payload.vscode) {
         const vc = payload.vscode;
         setVscode(vc);
-        setCodingSince((prev) => {
-          if (!vc.isCoding) return null;
-          return prev ?? Date.now();
-        });
+        if (!vc.isCoding) {
+          setCodingSince(null);
+          setElapsed(0);
+        } else {
+          const parsedStart = vc.startedAt ? Date.parse(vc.startedAt) : NaN;
+          const startMs = Number.isFinite(parsedStart) ? parsedStart : Date.now();
+          setCodingSince((prev) => (Number.isFinite(parsedStart) ? startMs : (prev ?? startMs)));
+          setElapsed(Math.max(0, Math.floor((Date.now() - startMs) / 1000)));
+        }
       }
     };
 
