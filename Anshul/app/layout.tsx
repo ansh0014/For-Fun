@@ -226,10 +226,10 @@ export default function RootLayout({
               <SiteHeader />
               <CatCompanion />
               <div className="journal-shell relative z-10 mx-auto w-full max-w-[var(--frame-max-w)]">
+                <BottomNav />
                 <div className="relative w-full">
                   {children}
                 </div>
-                <BottomNav />
               </div>
             </PostHogProvider>
           </TooltipProvider>
