@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { gsap } from "gsap";
 import { journalConfig } from "@/config/journal";
 import { useCatPreferences } from "./cat-preferences";
@@ -8,14 +8,22 @@ import styles from "./cat-companion.module.css";
 
 type CatState = "walk" | "run" | "sit" | "sleep" | "stretch" | "play";
 const rows: Record<CatState, number> = { walk: 0, run: 1, sit: 2, sleep: 3, stretch: 4, play: 5 };
+const mobileSnapshot = () => matchMedia("(max-width: 600px)").matches;
+const serverSnapshot = () => true;
+const subscribeMobile = (notify: () => void) => {
+  const query = matchMedia("(max-width: 600px)");
+  query.addEventListener("change", notify);
+  return () => query.removeEventListener("change", notify);
+};
 
 /** Right-side cat on the main page (About & chapters): curls up sleeping when idle and moves & plays as you scroll down. */
 export function CatCompanion() {
   const { hidden, paused, reduced } = useCatPreferences();
+  const mobile = useSyncExternalStore(subscribeMobile, mobileSnapshot, serverSnapshot);
   const [state, setState] = useState<CatState>("sleep");
   const [frame, setFrame] = useState(0);
   const cat = useRef<HTMLButtonElement>(null);
-  const active = !hidden && !paused && !reduced;
+  const active = !mobile && !hidden && !paused && !reduced;
 
   useEffect(() => {
     if (!active) return;
@@ -70,7 +78,7 @@ export function CatCompanion() {
     return () => clearInterval(interval);
   }, [active, state]);
 
-  if (hidden) return null;
+  if (hidden || mobile) return null;
 
   return (
     <aside className={styles.companion} aria-label="Right-side scroll cat">

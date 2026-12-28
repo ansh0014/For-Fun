@@ -21,6 +21,7 @@ import type { BookRenderer, HitRegion } from "./book-renderer";
 import styles from "./book-intro.module.css";
 
 const BookScene = dynamic(() => import("./book-scene"), { ssr: false });
+const MobileIntro = dynamic(() => import("./mobile"), { ssr: false });
 const subscribeHydration = () => () => {};
 const clientSnapshot = () => true;
 const serverSnapshot = () => false;
@@ -289,6 +290,7 @@ export function BookIntro() {
                 </button>
               </div>
             </header>
+            {isMobile ? <MobileIntro onSelect={finish} reduced={reduced} /> : <>
             <div
               className={styles.stage}
               onPointerDown={handleStagePointerDown}
@@ -369,6 +371,7 @@ export function BookIntro() {
                 {phase === "opening" ? "Opening your journal" : phase === "turning" ? "Turning the page" : ""}
               </span>
             </footer>
+            </>}
           </dialog>,
           document.body,
         )}
