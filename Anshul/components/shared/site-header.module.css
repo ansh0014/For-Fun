@@ -1,0 +1,61 @@
+.liquidLink {
+  --liquid-color: var(--palette-rose);
+  --liquid-ink: var(--palette-brown);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  overflow: hidden;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+.liquidLink[data-brand="GitHub"],
+.liquidLink[data-brand="Medium"] {
+  --liquid-color: #24292f;
+  --liquid-ink: #fff;
+}
+.liquidLink[data-brand="LeetCode"] { --liquid-color: #ffa116; }
+.liquidLink[data-brand="LinkedIn"] {
+  --liquid-color: #0a66c2;
+  --liquid-ink: #fff;
+}
+
+/* Two offset rounded surfaces make a small rolling wave as the fill rises. */
+.liquidLink::before,
+.liquidLink::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  border-radius: 42% 47% 40% 44%;
+  background: var(--liquid-color);
+  pointer-events: none;
+  transform: translateY(64%) rotate(0deg);
+  transition: transform 1.4s cubic-bezier(.37, 0, .63, 1);
+}
+.liquidLink::before { opacity: .35; transition-duration: 1.2s; }
+.icon { position: relative; z-index: 1; transition: color .65s ease .15s, transform .8s ease-in-out; }
+
+.liquidLink:focus-visible { outline: 2px solid var(--palette-brown); outline-offset: -2px; }
+.liquidLink:focus-visible::before,
+.liquidLink:active::before { transform: translateY(-25%) rotate(145deg); }
+.liquidLink:focus-visible::after,
+.liquidLink:active::after { transform: translateY(-22%) rotate(195deg); }
+.liquidLink:focus-visible .icon,
+.liquidLink:active .icon { color: var(--liquid-ink); transform: translateY(-1px); }
+
+@media (hover: hover) and (pointer: fine) {
+  .liquidLink:hover::before { transform: translateY(-25%) rotate(145deg); }
+  .liquidLink:hover::after { transform: translateY(-22%) rotate(195deg); }
+  .liquidLink:hover .icon { color: var(--liquid-ink); transform: translateY(-1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .liquidLink::before, .liquidLink::after, .icon { transition: none; }
+}

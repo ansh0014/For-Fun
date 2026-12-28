@@ -11,6 +11,7 @@ import { Mail } from "lucide-react";
 import Link from "next/link";
 import { FaLinkedin } from "react-icons/fa";
 import { SiGithub, SiLeetcode, SiMedium } from "react-icons/si";
+import styles from "./site-header.module.css";
 
 const TOP_LINKS = [
   {
@@ -75,9 +76,10 @@ export function SiteHeader() {
                   target={"external" in item && !item.external ? undefined : "_blank"}
                   rel={"external" in item && !item.external ? undefined : "noopener noreferrer"}
                   aria-label={item.label}
-                  className="flex size-10 items-center justify-center transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
+                  data-brand={item.label}
+                  className={styles.liquidLink}
                 >
-                  {item.icon}
+                  <span className={styles.icon}>{item.icon}</span>
                 </a>
               </TooltipTrigger>
               <TooltipContent>
