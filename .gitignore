@@ -29,6 +29,10 @@ go.work.sum
 # env file
 .env
 
+# VS Code extension build artifacts
+Anshul/vscode-extension/dist/
+*.vsix
+
 # Editor/IDE
 # .idea/
 # .vscode/

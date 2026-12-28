@@ -13,6 +13,7 @@ import {
   type ReactNode,
 } from "react";
 import { bookIntroConfig as copy } from "@/config/book-intro";
+import { journalConfig } from "@/config/journal";
 import { SeasonalTheme } from "@/components/journal/seasonal-theme";
 import { IntroFlipClock } from "./intro-flip-clock";
 import { IntroRoamingCat } from "./intro-roaming-cat";
@@ -60,6 +61,8 @@ export function BookIntro() {
   const [failed, setFailed] = useState(false);
   const [page, setPage] = useState(0);
   const [regions, setRegions] = useState<HitRegion[]>([]);
+  const [minLoadDone, setMinLoadDone] = useState(false);
+  const [loaderUnmounted, setLoaderUnmounted] = useState(false);
   const api = useRef<BookRenderer | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const reader = useRef<HTMLElement>(null);
@@ -92,6 +95,22 @@ export function BookIntro() {
     setFailed(true);
     setPhase("closed");
   }, []);
+
+  // Hold the running-cat preloader briefly (~1.4s) while WebGL & textures settle.
+  const sceneReady = phase !== "loading" || fallbackMode;
+  const loaderReady = reduced || (sceneReady && minLoadDone);
+
+  useEffect(() => {
+    if (!active || reduced) return;
+    const timer = window.setTimeout(() => setMinLoadDone(true), 1400);
+    return () => window.clearTimeout(timer);
+  }, [active, reduced]);
+
+  useEffect(() => {
+    if (!active || !loaderReady) return;
+    const timer = window.setTimeout(() => setLoaderUnmounted(true), reduced ? 0 : 440);
+    return () => window.clearTimeout(timer);
+  }, [active, loaderReady, reduced]);
 
   useEffect(() => {
     if (!active) {
@@ -241,6 +260,8 @@ export function BookIntro() {
             setFailed(false);
             setPage(0);
             setRegions([]);
+            setMinLoadDone(false);
+            setLoaderUnmounted(false);
             setRequested(true);
           }}
         >
@@ -278,12 +299,24 @@ export function BookIntro() {
               ) : (
                 <SceneBoundary fallback={fallback}>
                   <BookScene onReady={handleReady} onLayout={setRegions} onError={handleError} onOpen={open} />
-                  {phase === "loading" && (
-                    <p className={styles.loading} role="status">
-                      Preparing your journal…
-                    </p>
-                  )}
                 </SceneBoundary>
+              )}
+              {!loaderUnmounted && (
+                <div
+                  className={styles.loaderOverlay}
+                  data-ready={loaderReady ? "true" : "false"}
+                  role="status"
+                  aria-live="polite"
+                >
+                  <div className={styles.loaderTrack} aria-hidden="true">
+                    <span
+                      className={styles.loaderCat}
+                      style={{ backgroundImage: `url(${journalConfig.sprites})` }}
+                    />
+                    <span className={styles.loaderBar} />
+                  </div>
+                  <p className={styles.loaderLabel}>Preparing your journal…</p>
+                </div>
               )}
               {phase === "open" && !fallbackMode && (
                 <>
@@ -310,7 +343,7 @@ export function BookIntro() {
                   </article>
                 </>
               )}
-              {!isMobile && <IntroRoamingCat />}
+              {!isMobile && loaderReady && <IntroRoamingCat />}
             </div>
             <footer className={styles.footer}>
               {(phase === "closed" || (fallbackMode && phase === "loading")) && (
