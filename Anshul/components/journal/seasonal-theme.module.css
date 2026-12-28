@@ -84,11 +84,13 @@
   border-color: var(--palette-brown);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 767px) {
   .switcher {
-    right: 10px;
-    bottom: 14px;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(12px + env(safe-area-inset-bottom));
   }
+  .trigger { min-height: 44px; padding: 6px 10px; font-size: 9px; }
+  .panel { max-width: calc(100vw - 24px); max-height: calc(100dvh - 100px); overflow-y: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

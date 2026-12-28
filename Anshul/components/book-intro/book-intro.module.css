@@ -91,6 +91,7 @@
   .mobileReader nav button { display: flex; align-items: center; gap: 18px; width: 100%; min-height: 48px; border-bottom: 1px solid var(--palette-beige); text-align: left; }
   .mobileReader nav button small { font-size: 10px; }
   .mobileReader nav button span:last-child { margin-left: auto; }
-  .replay { left: 12px; bottom: 82px; }
+  .replay { display: none; }
 }
+@media (min-width: 601px) and (max-width: 767px) { .replay { display: none; } }
 @media (prefers-reduced-motion: reduce) { .dialog *, .replay { transition: none !important; } }

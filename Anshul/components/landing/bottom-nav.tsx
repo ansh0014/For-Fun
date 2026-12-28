@@ -8,6 +8,7 @@ import { X } from "@/components/shared/site-icons";
 import { useIsMobile } from "@/lib/use-mobile";
 import { cn } from "@/lib/utils";
 import { MOTION_EASE } from "@/lib/motion";
+import styles from "./bottom-nav.module.css";
 
 const ROUTES = [
   { href: "/", label: "Home" },
@@ -66,7 +67,7 @@ export function BottomNav() {
   return (
     <div
       ref={rootRef}
-      className="pointer-events-none fixed bottom-6 left-6 z-[60] flex flex-col items-start gap-2 mx-auto w-full max-w-3xl"
+      className={styles.dock}
     >
       <AnimatePresence>
         {open && (
@@ -113,7 +114,7 @@ export function BottomNav() {
         aria-expanded={open}
         aria-label={open ? "Close navigation" : "Open navigation"}
         onClick={() => setOpen((value) => !value)}
-        className="pointer-events-auto group flex size-10 items-center justify-center rounded-xl bg-background text-foreground ring-1 ring-inset ring-border  transition-colors duration-200 motion-reduce:transition-none hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="pointer-events-auto group flex size-11 items-center justify-center rounded-xl bg-background text-foreground ring-1 ring-inset ring-border transition-colors duration-200 motion-reduce:transition-none hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.span

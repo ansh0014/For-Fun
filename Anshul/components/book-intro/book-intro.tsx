@@ -252,7 +252,7 @@ export function BookIntro() {
 
   return (
     <>
-      {mounted && !active && (
+      {mounted && !active && !isMobile && (
         <button
           data-book-replay
           className={styles.replay}
