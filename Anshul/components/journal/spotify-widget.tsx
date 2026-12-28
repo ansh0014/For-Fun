@@ -283,7 +283,7 @@ export function SpotifyWidget() {
               ? vscode?.file
                 ? `Editing ${vscode.file}`
                 : `Coding ${vscode?.language || "code"}`
-              : "Offline / Away"}
+              : "Coffee break"}
           </span>
           {isCoding ? (
             <>
@@ -296,7 +296,7 @@ export function SpotifyWidget() {
           ) : (
             <span className={styles.timerRowIdle}>
               <span className={styles.idleDot} aria-hidden="true" />
-              <span>Standby</span>
+              <span>AFK · Recharging</span>
             </span>
           )}
         </div>

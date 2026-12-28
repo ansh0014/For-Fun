@@ -20,6 +20,8 @@ const assets = ["makima", "cat", "crab"].map(name => `${footerStory.artwork}${na
 const SCENE_SECONDS = 6.5;
 const ENTRANCE_SECONDS = 1.2;
 
+const DISCORD_HANDLE = "anshu14004";
+
 /** A single gently paced sequence, followed by an indefinite resting pose. */
 export function FooterRibbonScene() {
   const root = useRef<HTMLElement>(null);
@@ -29,6 +31,7 @@ export function FooterRibbonScene() {
   const [visible, setVisible] = useState(false);
   const [foreground, setForeground] = useState(true);
   const [ready, setReady] = useState(false);
+  const [copiedDiscord, setCopiedDiscord] = useState(false);
   const [phase, setPhase] = useState<FooterChapter | "ending">("cpp");
   const animated = ready && canAnimate && !preferences.hidden;
   const running = animated && visible && foreground && !preferences.paused;
@@ -151,6 +154,15 @@ export function FooterRibbonScene() {
   }, [running, animated]);
   const selected = phase === "ending" ? "rust" : phase;
   const Icon = icons[selected];
+
+  const handleCopyDiscord = () => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      void navigator.clipboard.writeText(DISCORD_HANDLE);
+    }
+    setCopiedDiscord(true);
+    window.setTimeout(() => setCopiedDiscord(false), 1800);
+  };
+
   return <section ref={root} className={styles.story} data-hidden={preferences.hidden} aria-label={footerStory.title}>
     {!preferences.hidden && <>
       <div className={styles.stage} data-animated={animated}>
@@ -173,6 +185,32 @@ export function FooterRibbonScene() {
           <div data-crab className={styles.crab} style={{ backgroundImage: `url(${assets[2]})` }} />
         </div>}
 
+      </div>
+      <div className={styles.discordDock}>
+        <button
+          type="button"
+          onClick={handleCopyDiscord}
+          className={styles.discordCard}
+          aria-label={`Copy Discord handle ${DISCORD_HANDLE}`}
+          title="Click to copy Discord handle"
+        >
+          <span className={styles.discordIconWrap} aria-hidden="true">
+            <Image
+              src="/images/discord-pastel-icon.jpg"
+              alt=""
+              width={56}
+              height={56}
+              className={styles.discordIcon}
+            />
+          </span>
+          <span className={styles.discordMeta}>
+            <span className={styles.discordHandle}>
+              @{DISCORD_HANDLE}
+              {copiedDiscord ? <span className={styles.discordCopied}>Copied!</span> : null}
+            </span>
+            <span className={styles.discordHook}>Let&apos;s talk tech</span>
+          </span>
+        </button>
       </div>
       <div className={styles.controls} role="group" aria-label="Animation controls">
         {canAnimate && <>
