@@ -12,6 +12,7 @@ export type SectionId =
   | "workflow"
   | "github"
   | "bookmarks"
+  | "writing"
   | "certifications"
   | "contact";
 
@@ -224,8 +225,9 @@ export interface Project {
 
   description: string;
   content?: string;
-  image: string;
-  imageAlt: string;
+  image?: string;
+  imageAlt?: string;
+  showImage?: boolean;
   liveUrl?: string;
   githubUrl?: string;
 

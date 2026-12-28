@@ -15,6 +15,7 @@ import { GitSkeleton } from "@/components/skeletons/github-skeleton";
 import { Skills } from "@/components/landing/skills";
 import Social from "@/components/landing/social";
 import { Testimonials } from "@/components/landing/testimonials";
+import { Writing } from "@/components/landing/writing";
 import { projectsConfig, projectsSectionConfig } from "@/config/projects";
 import { siteConfig } from "@/config/site";
 import type { SectionId } from "@/config/types";
@@ -32,6 +33,7 @@ const explorerProjects: ProjectExplorerItem[] = projectsConfig.map(
     description: project.description,
     category: project.category,
     status: project.status,
+    metrics: project.metrics,
     liveUrl: project.liveUrl,
     githubUrl: project.githubUrl,
     image: project.image,
@@ -53,6 +55,7 @@ const staticSections: Record<Exclude<SectionId, "github">, ReactElement> = {
     />
   ),
   bookmarks: <Bookmarks />,
+  writing: <Writing />,
   certifications: <Certifications />,
   experience: <Experience />,
   services: <Services />,
@@ -117,9 +120,11 @@ export default function Home() {
                 ? "GitHub"
                 : id === "bookmarks"
                   ? "Open Source"
-                  : id === "certifications"
-                    ? "Achievements"
-                    : `${id.charAt(0).toUpperCase()}${id.slice(1)}`,
+                  : id === "writing"
+                    ? "Writing"
+                    : id === "certifications"
+                      ? "Achievements"
+                      : `${id.charAt(0).toUpperCase()}${id.slice(1)}`,
           })),
         ]}
       />

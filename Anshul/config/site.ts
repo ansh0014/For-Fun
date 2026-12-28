@@ -83,8 +83,8 @@ export const siteConfig: PortfolioConfig = {
     location: { label: "Patiala, India", timeZone: "Asia/Kolkata" },
     githubUsername: "ansh0014",
   },
-  sectionOrder: ["about", "experience", "projects", "bookmarks", "skills", "certifications", "github"],
-  sectionFlags: { socials: false, skills: true, about: true, projects: true, bookmarks: true, certifications: true, experience: true, services: false, workflow: false, github: true, testimonials: false, contact: false },
+  sectionOrder: ["about", "experience", "projects", "bookmarks", "writing", "skills", "certifications", "github"],
+  sectionFlags: { socials: false, skills: true, about: true, projects: true, bookmarks: true, writing: true, certifications: true, experience: true, services: false, workflow: false, github: true, testimonials: false, contact: false },
   banner: {
     imageSrc: "/images/profile-banner-cutout.webp",
     imageAlt: "Paper cutouts of a keyboard, notebook, paper plane, and coffee cup",
