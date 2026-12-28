@@ -18,6 +18,16 @@
 .status { font-size: 12px; }
 .status:empty { display: none; }
 .loading { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-serif), Georgia, serif; font-size: 26px; background: var(--palette-peach); }
+.loaderOverlay { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--palette-peach); opacity: 1; transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+.loaderOverlay[data-ready="true"] { opacity: 0; pointer-events: none; }
+.loaderTrack { position: relative; width: min(260px, 68vw); height: 84px; overflow: hidden; }
+.loaderCat { position: absolute; bottom: 8px; left: 0; width: 76px; height: 76px; background-size: 400% 600%; background-repeat: no-repeat; background-position: 0% 20%; will-change: transform; animation: loaderCatStep 480ms steps(4, end) infinite, loaderCatGlide 1.45s cubic-bezier(0.35, 0, 0.25, 1) infinite; }
+.loaderBar { position: absolute; left: 0; right: 0; bottom: 4px; height: 2px; border-radius: 999px; background: color-mix(in srgb, var(--palette-brown) 14%, transparent); overflow: hidden; }
+.loaderBar::after { content: ""; position: absolute; inset: 0; width: 45%; border-radius: 999px; background: linear-gradient(90deg, transparent, var(--palette-rose), var(--palette-brown)); animation: loaderBarSweep 1.35s ease-in-out infinite; }
+.loaderLabel { font-family: var(--font-serif), Georgia, serif; font-size: 20px; letter-spacing: 0.02em; color: var(--palette-brown); opacity: 0.85; }
+@keyframes loaderCatStep { from { background-position: 0% 20%; } to { background-position: 133.333% 20%; } }
+@keyframes loaderCatGlide { 0% { transform: translate3d(-44px, 0, 0); opacity: 0; } 14% { opacity: 1; } 86% { opacity: 1; } 100% { transform: translate3d(240px, 0, 0); opacity: 0; } }
+@keyframes loaderBarSweep { 0% { transform: translateX(-120%); } 100% { transform: translateX(260%); } }
 .pageControls { display: flex; align-items: center; gap: 32px; font-size: 12px; }
 .pageControls button { min-height: 44px; }
 .pageControls span { font-size: 10px; font-family: var(--font-geist-mono), monospace; }
@@ -38,8 +48,8 @@
 .replay { position: fixed; left: 18px; bottom: 24px; z-index: 60; padding: 11px 16px; border-radius: 24px; background: var(--palette-peach); color: var(--palette-brown); border: 1px solid var(--border); font-size: 12px; box-shadow: 0 4px 20px color-mix(in srgb, var(--palette-brown) 10%, transparent); }
 .roamingWrap { position: absolute; top: 0; left: 0; z-index: 6; display: flex; align-items: flex-end; will-change: transform; pointer-events: none; }
 .roamingWrap[data-facing="left"] { flex-direction: row-reverse; }
-.roamingCat { width: 92px; height: 92px; padding: 0; border: 0; background: transparent; pointer-events: auto; filter: drop-shadow(0 6px 12px color-mix(in srgb, var(--palette-brown) 14%, transparent)); }
-.roamingSprite { display: block; width: 100%; height: 100%; background-size: 400% 600%; background-repeat: no-repeat; transition: transform 0.25s ease; }
+.roamingCat { width: 92px; height: 92px; padding: 0; border: 0; background: transparent; pointer-events: auto; }
+.roamingSprite { display: block; width: 100%; height: 100%; background-size: 400% 600%; background-repeat: no-repeat; }
 .roamingToy { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid color-mix(in srgb, var(--palette-brown) 20%, transparent); background: color-mix(in srgb, var(--palette-peach) 65%, var(--palette-pink)); color: #00599C; box-shadow: 0 8px 18px color-mix(in srgb, var(--palette-brown) 14%, transparent); pointer-events: auto; animation: introToyPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards, introToyBounce 0.65s ease-in-out 0.35s infinite; }
 .roamingToy[data-toy="c"] { color: #283593; }
 .roamingToy[data-toy="github"] { color: var(--palette-brown); }

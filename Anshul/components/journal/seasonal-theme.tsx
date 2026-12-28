@@ -11,6 +11,17 @@ const THEME_EVENT = "seasonal-theme-change";
 
 let sharedSeason: Season | "auto" = "auto";
 let sharedTime: TimeOfDay | "auto" = "auto";
+let activeForegroundCanvases = 0;
+
+function acquireForegroundCanvas() {
+  activeForegroundCanvases += 1;
+  notifyThemeChange();
+}
+
+function releaseForegroundCanvas() {
+  activeForegroundCanvases = Math.max(0, activeForegroundCanvases - 1);
+  notifyThemeChange();
+}
 
 function notifyThemeChange() {
   if (typeof window !== "undefined") {
@@ -213,6 +224,14 @@ export function SeasonalTheme({ showSwitcher = false }: { showSwitcher?: boolean
   }, [activeSeason, activeTime]);
 
   useEffect(() => {
+    if (!showSwitcher) return;
+    acquireForegroundCanvas();
+    return () => {
+      releaseForegroundCanvas();
+    };
+  }, [showSwitcher]);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -222,27 +241,54 @@ export function SeasonalTheme({ showSwitcher = false }: { showSwitcher?: boolean
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    let sunGlow: CanvasGradient | null = null;
+
+    const buildSunGlow = () => {
+      if (activeTime !== "sunrise" && activeTime !== "sunset" && activeSeason !== "summer") {
+        sunGlow = null;
+        return;
+      }
+      const sunX = activeTime === "sunset" ? width * 0.16 : width * 0.84;
+      const sunY = height * 0.06;
+      const radius = Math.max(width, height) * 0.48;
+      const glow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, radius);
+      if (activeTime === "sunrise") {
+        glow.addColorStop(0, "rgba(255, 214, 178, 0.34)");
+        glow.addColorStop(0.45, "rgba(248, 193, 201, 0.14)");
+        glow.addColorStop(1, "rgba(255, 214, 178, 0)");
+      } else if (activeTime === "sunset") {
+        glow.addColorStop(0, "rgba(246, 167, 184, 0.28)");
+        glow.addColorStop(0.5, "rgba(231, 201, 165, 0.14)");
+        glow.addColorStop(1, "rgba(246, 167, 184, 0)");
+      } else {
+        glow.addColorStop(0, "rgba(255, 232, 176, 0.26)");
+        glow.addColorStop(0.5, "rgba(255, 216, 168, 0.09)");
+        glow.addColorStop(1, "rgba(255, 232, 176, 0)");
+      }
+      sunGlow = glow;
+    };
 
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildSunGlow();
     };
     resize();
 
-    const count = activeSeason === "winter" ? 42 : activeSeason === "summer" ? 24 : 20;
+    const count = activeSeason === "winter" ? 28 : activeSeason === "summer" ? 20 : 18;
     const particles: Particle[] = Array.from({ length: count }, () =>
       spawnParticle(activeSeason, width, height, true),
     );
-    // Sort far-to-near so foreground particles with soft shadows pass naturally over distant ones.
     particles.sort((a, b) => a.depth - b.depth);
 
+    const shadowDirX = activeTime === "sunset" ? 3.5 : -2.5;
     let rafId = 0;
     let last = performance.now();
 
@@ -250,30 +296,14 @@ export function SeasonalTheme({ showSwitcher = false }: { showSwitcher?: boolean
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
 
-      if (document.visibilityState === "visible") {
+      // Pause the background layout canvas while the Book Intro foreground canvas is open.
+      const yieldedToForeground = !showSwitcher && activeForegroundCanvases > 0;
+      if (document.visibilityState === "visible" && !yieldedToForeground) {
         ctx.clearRect(0, 0, width, height);
         const t = now * 0.001;
 
-        // Soft volumetric sunrise / sunset / summer sun glow + gentle diagonal light rays.
-        if (activeTime === "sunrise" || activeTime === "sunset" || activeSeason === "summer") {
-          const sunX = activeTime === "sunset" ? width * 0.16 : width * 0.84;
-          const sunY = height * 0.06;
-          const radius = Math.max(width, height) * 0.48;
-          const glow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, radius);
-          if (activeTime === "sunrise") {
-            glow.addColorStop(0, "rgba(255, 214, 178, 0.34)");
-            glow.addColorStop(0.45, "rgba(248, 193, 201, 0.14)");
-            glow.addColorStop(1, "rgba(255, 214, 178, 0)");
-          } else if (activeTime === "sunset") {
-            glow.addColorStop(0, "rgba(246, 167, 184, 0.28)");
-            glow.addColorStop(0.5, "rgba(231, 201, 165, 0.14)");
-            glow.addColorStop(1, "rgba(246, 167, 184, 0)");
-          } else {
-            glow.addColorStop(0, "rgba(255, 232, 176, 0.26)");
-            glow.addColorStop(0.5, "rgba(255, 216, 168, 0.09)");
-            glow.addColorStop(1, "rgba(255, 232, 176, 0)");
-          }
-          ctx.fillStyle = glow;
+        if (sunGlow) {
+          ctx.fillStyle = sunGlow;
           ctx.fillRect(0, 0, width, height);
         }
 
@@ -294,66 +324,75 @@ export function SeasonalTheme({ showSwitcher = false }: { showSwitcher?: boolean
             continue;
           }
 
+          const ox = shadowDirX * p.depth;
+          const oy = 4.2 * p.depth;
+
           ctx.save();
-          ctx.globalAlpha = p.alpha;
           ctx.translate(p.x, p.y);
           ctx.rotate(p.angle);
 
-          // Realistic soft ambient shadow offset scaled by depth layer.
-          const shadowScale = p.depth;
-          ctx.shadowColor = "rgba(74, 58, 61, 0.20)";
-          ctx.shadowBlur = 7 * shadowScale;
-          ctx.shadowOffsetX = (activeTime === "sunset" ? 4 : -3) * shadowScale;
-          ctx.shadowOffsetY = 5 * shadowScale;
-
           if (activeSeason === "spring") {
-            // 3D tumbling cherry blossom petal with subtle specular gradient.
             const squash = 0.45 + 0.55 * Math.abs(Math.cos(p.tumble));
             ctx.scale(1, squash);
-            const grad = ctx.createRadialGradient(-p.size * 0.2, -p.size * 0.25, 0.5, 0, 0, p.size);
-            grad.addColorStop(0, p.highlight);
-            grad.addColorStop(1, p.tint);
-            ctx.fillStyle = grad;
+            // Lightweight offset shadow pass (avoids expensive per-particle shadowBlur).
+            ctx.globalAlpha = p.alpha * 0.22;
+            ctx.fillStyle = "#4A3A3D";
+            ctx.beginPath();
+            ctx.moveTo(ox, -p.size * 0.85 + oy);
+            ctx.bezierCurveTo(p.size * 0.75 + ox, -p.size * 0.9 + oy, p.size * 0.7 + ox, p.size * 0.55 + oy, ox, p.size + oy);
+            ctx.bezierCurveTo(-p.size * 0.7 + ox, p.size * 0.55 + oy, -p.size * 0.75 + ox, -p.size * 0.9 + oy, ox, -p.size * 0.85 + oy);
+            ctx.fill();
+
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = p.tint;
             ctx.beginPath();
             ctx.moveTo(0, -p.size * 0.85);
             ctx.bezierCurveTo(p.size * 0.75, -p.size * 0.9, p.size * 0.7, p.size * 0.55, 0, p.size);
             ctx.bezierCurveTo(-p.size * 0.7, p.size * 0.55, -p.size * 0.75, -p.size * 0.9, 0, -p.size * 0.85);
             ctx.fill();
           } else if (activeSeason === "autumn") {
-            // Tumbling autumn leaf with warm lit gradient.
             const squash = 0.4 + 0.6 * Math.abs(Math.cos(p.tumble));
             ctx.scale(squash, 1);
-            const grad = ctx.createLinearGradient(-p.size, -p.size, p.size, p.size);
-            grad.addColorStop(0, p.highlight);
-            grad.addColorStop(1, p.tint);
-            ctx.fillStyle = grad;
+            ctx.globalAlpha = p.alpha * 0.22;
+            ctx.fillStyle = "#4A3A3D";
+            ctx.beginPath();
+            ctx.moveTo(ox, -p.size + oy);
+            ctx.quadraticCurveTo(p.size * 0.8 + ox, -p.size * 0.1 + oy, ox, p.size + oy);
+            ctx.quadraticCurveTo(-p.size * 0.8 + ox, -p.size * 0.1 + oy, ox, -p.size + oy);
+            ctx.fill();
+
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = p.tint;
             ctx.beginPath();
             ctx.moveTo(0, -p.size);
             ctx.quadraticCurveTo(p.size * 0.8, -p.size * 0.1, 0, p.size);
             ctx.quadraticCurveTo(-p.size * 0.8, -p.size * 0.1, 0, -p.size);
             ctx.fill();
           } else if (activeSeason === "winter") {
-            // Soft realistic snowflake with warm-white core and delicate shadow so it pops cleanly on warm peach.
-            const grad = ctx.createRadialGradient(0, 0, 0.3, 0, 0, p.size);
-            grad.addColorStop(0, p.highlight);
-            grad.addColorStop(0.7, p.tint);
-            grad.addColorStop(1, "rgba(255, 255, 255, 0)");
-            ctx.fillStyle = grad;
+            // Soft offset shadow + warm-white snowflake core (zero shadowBlur / gradient allocs).
+            ctx.globalAlpha = p.alpha * 0.16;
+            ctx.fillStyle = "#4A3A3D";
             ctx.beginPath();
-            ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+            ctx.arc(ox * 0.65, oy * 0.65, p.size * 0.95, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = p.highlight;
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size * 0.82, 0, Math.PI * 2);
             ctx.fill();
           } else {
-            // Summer glowing light mote.
             const pulse = 0.75 + 0.25 * Math.sin(p.tumble);
-            const grad = ctx.createRadialGradient(0, 0, 0.3, 0, 0, p.size * 1.4);
-            grad.addColorStop(0, p.highlight);
-            grad.addColorStop(0.55, p.tint);
-            grad.addColorStop(1, "rgba(255, 227, 163, 0)");
-            ctx.globalAlpha = p.alpha * pulse;
-            ctx.shadowBlur = 4;
-            ctx.fillStyle = grad;
+            ctx.globalAlpha = p.alpha * pulse * 0.45;
+            ctx.fillStyle = p.tint;
             ctx.beginPath();
-            ctx.arc(0, 0, p.size * 1.4, 0, Math.PI * 2);
+            ctx.arc(0, 0, p.size * 1.25, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.globalAlpha = p.alpha * pulse;
+            ctx.fillStyle = p.highlight;
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size * 0.65, 0, Math.PI * 2);
             ctx.fill();
           }
 
@@ -371,7 +410,7 @@ export function SeasonalTheme({ showSwitcher = false }: { showSwitcher?: boolean
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
     };
-  }, [activeSeason, activeTime]);
+  }, [activeSeason, activeTime, showSwitcher]);
 
   return (
     <>

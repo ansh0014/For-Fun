@@ -9,6 +9,12 @@ import styles from "./book-intro.module.css";
 type SpriteMode = "walk" | "run" | "sit" | "sleep" | "stretch" | "play";
 type StoryBeat = "c" | "cpp" | "github" | "docker" | "kubernetes";
 
+interface StoryStep {
+  beat: StoryBeat | null;
+  mode: SpriteMode;
+  durationMs: number;
+}
+
 const ROW: Record<SpriteMode, number> = {
   walk: 0,
   run: 1,
@@ -18,6 +24,15 @@ const ROW: Record<SpriteMode, number> = {
   play: 5,
 };
 
+const FRAME_MS: Record<SpriteMode, number> = {
+  run: 130,
+  walk: 190,
+  play: 220,
+  stretch: 380,
+  sit: 780,
+  sleep: 780,
+};
+
 const STORY_CAPTION: Record<StoryBeat, string> = {
   c: "building...",
   cpp: "compiling...",
@@ -25,6 +40,20 @@ const STORY_CAPTION: Record<StoryBeat, string> = {
   docker: "packing...",
   kubernetes: "scaling pods",
 };
+
+/**
+ * Cooperative generator coroutine driving the 4-act developer story:
+ * Code (C/C++) -> GitHub -> Docker -> Kubernetes -> brief rest.
+ */
+function* storyCoroutine(): Generator<StoryStep, never, void> {
+  while (true) {
+    yield { beat: Math.random() < 0.5 ? "c" : "cpp", mode: "play", durationMs: 2600 };
+    yield { beat: "github", mode: "play", durationMs: 2600 };
+    yield { beat: "docker", mode: "play", durationMs: 2600 };
+    yield { beat: "kubernetes", mode: "play", durationMs: 3000 };
+    yield { beat: null, mode: Math.random() < 0.5 ? "stretch" : "sleep", durationMs: 1800 };
+  }
+}
 
 function StoryIcon({ beat }: { beat: StoryBeat }) {
   switch (beat) {
@@ -42,45 +71,50 @@ function StoryIcon({ beat }: { beat: StoryBeat }) {
 }
 
 /**
- * Book-intro cat with continuous requestAnimationFrame random movement across the whole screen
- * playing through a 4-act developer story: Code (C/C++) -> GitHub -> Docker -> Kubernetes.
+ * Book-intro cat with single-loop rAF movement + sprite stepping (zero per-frame React re-renders)
+ * and a generator coroutine for the 4-act story progression.
  */
 export function IntroRoamingCat() {
   const { hidden, paused, reduced } = useCatPreferences();
-  const [spriteMode, setSpriteMode] = useState<SpriteMode>("walk");
-  const [frame, setFrame] = useState(0);
   const [facingRight, setFacingRight] = useState(true);
   const [beat, setBeat] = useState<StoryBeat | null>(null);
 
   const wrapRef = useRef<HTMLDivElement>(null);
+  const spriteRef = useRef<HTMLSpanElement>(null);
   const pauseUntilRef = useRef(0);
+  const modeRef = useRef<SpriteMode>("walk");
+  const frameRef = useRef(0);
+  const frameElapsedRef = useRef(0);
   const speedRef = useRef(120);
-  const actRef = useRef(0); // 0: C/C++, 1: GitHub, 2: Docker, 3: Kubernetes, 4: brief rest
+  const facingRef = useRef(true);
   const active = !hidden && !paused && !reduced;
 
-  // Sprite frame ticker.
-  useEffect(() => {
-    if (!active) return;
-    const intervalMs =
-      spriteMode === "run"
-        ? 130
-        : spriteMode === "walk"
-          ? 190
-          : spriteMode === "play"
-            ? 220
-            : spriteMode === "stretch"
-              ? 380
-              : 780;
-    const id = setInterval(() => {
-      if (!document.hidden) setFrame((f) => (f + 1) % 4);
-    }, intervalMs);
-    return () => clearInterval(id);
-  }, [active, spriteMode]);
-
-  // Continuous requestAnimationFrame vector movement + 4-act story progression.
   useEffect(() => {
     const el = wrapRef.current;
-    if (!active || !el) return;
+    const sprite = spriteRef.current;
+    if (!active || !el || !sprite) return;
+
+    const applySprite = () => {
+      const row = ROW[modeRef.current];
+      const col = frameRef.current;
+      sprite.style.backgroundPosition = `${(col * 100) / 3}% ${row * 20}%`;
+      sprite.style.transform = facingRef.current ? "scaleX(1)" : "scaleX(-1)";
+    };
+
+    const setMode = (next: SpriteMode) => {
+      modeRef.current = next;
+      frameRef.current = 0;
+      frameElapsedRef.current = 0;
+      applySprite();
+    };
+
+    const setFacing = (right: boolean) => {
+      if (facingRef.current !== right) {
+        facingRef.current = right;
+        setFacingRight(right);
+        applySprite();
+      }
+    };
 
     const getBounds = () => {
       const parent = el.parentElement;
@@ -97,21 +131,19 @@ export function IntroRoamingCat() {
       };
     };
 
+    const story = storyCoroutine();
     const bounds0 = getBounds();
     let posX = bounds0.minX + Math.random() * (bounds0.maxX - bounds0.minX) * 0.3;
     let posY = bounds0.minY + Math.random() * (bounds0.maxY - bounds0.minY);
-    let targetX = posX;
-    let targetY = posY;
+    let targetX = bounds0.minX + Math.random() * (bounds0.maxX - bounds0.minX);
+    let targetY = bounds0.minY + Math.random() * (bounds0.maxY - bounds0.minY);
 
-    const pickNextTarget = () => {
-      const b = getBounds();
-      targetX = b.minX + Math.random() * (b.maxX - b.minX);
-      targetY = b.minY + Math.random() * (b.maxY - b.minY);
+    const startTravel = (dx: number) => {
       const fast = Math.random() < 0.35;
       speedRef.current = fast ? 210 : 120;
       setBeat(null);
-      setSpriteMode(fast ? "run" : "walk");
-      setFacingRight(targetX >= posX);
+      setMode(fast ? "run" : "walk");
+      setFacing(dx >= 0);
     };
 
     const handleResize = () => {
@@ -122,77 +154,57 @@ export function IntroRoamingCat() {
       targetY = Math.max(b.minY, Math.min(b.maxY, targetY));
     };
 
-    pickNextTarget();
+    startTravel(targetX - posX);
     el.style.transform = `translate3d(${posX}px, ${posY}px, 0)`;
 
     let rafId = 0;
     let lastTime = performance.now();
 
     const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      const rawMs = now - lastTime;
       lastTime = now;
+      const dtMs = Math.min(50, Math.max(0, rawMs));
+      const dt = dtMs / 1000;
 
-      if (!document.hidden && now >= pauseUntilRef.current) {
-        const dx = targetX - posX;
-        const dy = targetY - posY;
-        const distance = Math.hypot(dx, dy);
-        const step = speedRef.current * dt;
-
-        if (distance <= step) {
-          posX = targetX;
-          posY = targetY;
-
-          const currentAct = actRef.current;
-          actRef.current = (currentAct + 1) % 5;
-
-          const b = getBounds();
-          targetX = b.minX + Math.random() * (b.maxX - b.minX);
-          targetY = b.minY + Math.random() * (b.maxY - b.minY);
-
-          if (currentAct === 0) {
-            // Act 1: Code (C or C++)
-            setBeat(Math.random() < 0.5 ? "c" : "cpp");
-            setSpriteMode("play");
-            setFrame(0);
-            pauseUntilRef.current = now + 2600;
-          } else if (currentAct === 1) {
-            // Act 2: GitHub (PR merged)
-            setBeat("github");
-            setSpriteMode("play");
-            setFrame(0);
-            pauseUntilRef.current = now + 2600;
-          } else if (currentAct === 2) {
-            // Act 3: Docker (containerize)
-            setBeat("docker");
-            setSpriteMode("play");
-            setFrame(0);
-            pauseUntilRef.current = now + 2600;
-          } else if (currentAct === 3) {
-            // Act 4: Kubernetes (orchestrate & scale pods)
-            setBeat("kubernetes");
-            setSpriteMode("play");
-            setFrame(0);
-            pauseUntilRef.current = now + 3000;
-          } else {
-            // Brief satisfied stretch / nap after deploying before next cycle.
-            setBeat(null);
-            setSpriteMode(Math.random() < 0.5 ? "stretch" : "sleep");
-            pauseUntilRef.current = now + 1800;
-          }
-        } else {
-          if (pauseUntilRef.current > 0) {
-            pauseUntilRef.current = 0;
-            const fast = Math.random() < 0.35;
-            speedRef.current = fast ? 210 : 120;
-            setBeat(null);
-            setSpriteMode(fast ? "run" : "walk");
-            setFacingRight(dx >= 0);
-          }
-          posX += (dx / distance) * step;
-          posY += (dy / distance) * step;
+      if (!document.hidden) {
+        // Step sprite animation directly in rAF (0 React re-renders).
+        frameElapsedRef.current += dtMs;
+        const interval = FRAME_MS[modeRef.current];
+        if (frameElapsedRef.current >= interval) {
+          frameElapsedRef.current %= interval;
+          frameRef.current = (frameRef.current + 1) % 4;
+          applySprite();
         }
 
-        el.style.transform = `translate3d(${posX}px, ${posY}px, 0)`;
+        if (now >= pauseUntilRef.current) {
+          const dx = targetX - posX;
+          const dy = targetY - posY;
+          const distance = Math.hypot(dx, dy);
+          const step = speedRef.current * dt;
+
+          if (distance <= step) {
+            posX = targetX;
+            posY = targetY;
+
+            const b = getBounds();
+            targetX = b.minX + Math.random() * (b.maxX - b.minX);
+            targetY = b.minY + Math.random() * (b.maxY - b.minY);
+
+            const nextAct = story.next().value;
+            setBeat(nextAct.beat);
+            setMode(nextAct.mode);
+            pauseUntilRef.current = now + nextAct.durationMs;
+          } else {
+            if (pauseUntilRef.current > 0) {
+              pauseUntilRef.current = 0;
+              startTravel(dx);
+            }
+            posX += (dx / distance) * step;
+            posY += (dy / distance) * step;
+          }
+
+          el.style.transform = `translate3d(${posX}px, ${posY}px, 0)`;
+        }
       }
 
       rafId = requestAnimationFrame(tick);
@@ -214,8 +226,12 @@ export function IntroRoamingCat() {
     const sequence: StoryBeat[] = ["c", "cpp", "github", "docker", "kubernetes"];
     const nextIndex = beat ? (sequence.indexOf(beat) + 1) % sequence.length : 0;
     setBeat(sequence[nextIndex]);
-    setSpriteMode("play");
-    setFrame(0);
+    modeRef.current = "play";
+    frameRef.current = 0;
+    frameElapsedRef.current = 0;
+    if (spriteRef.current) {
+      spriteRef.current.style.backgroundPosition = `0% ${ROW.play * 20}%`;
+    }
     pauseUntilRef.current = performance.now() + 2600;
   };
 
@@ -232,10 +248,11 @@ export function IntroRoamingCat() {
         onClick={advanceStoryManually}
       >
         <span
+          ref={spriteRef}
           className={styles.roamingSprite}
           style={{
             backgroundImage: `url(${journalConfig.sprites})`,
-            backgroundPosition: `${((active ? frame : 0) * 100) / 3}% ${ROW[reduced ? "sit" : spriteMode] * 20}%`,
+            backgroundPosition: `0% ${ROW[reduced ? "sit" : "walk"] * 20}%`,
             transform: facingRight ? "scaleX(1)" : "scaleX(-1)",
           }}
         />
