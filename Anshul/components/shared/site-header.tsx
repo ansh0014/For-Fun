@@ -44,7 +44,7 @@ const TOP_LINKS = [
 
 export function SiteHeader() {
   return (
-    <header className="relative z-40 mx-auto mb-3 flex w-full max-w-[var(--frame-max-w)] flex-wrap items-center justify-between gap-3 px-6 pt-4 sm:pt-5 pointer-events-none">
+    <header className="relative z-40 mx-auto mb-3 flex w-full max-w-[var(--frame-max-w)] flex-wrap items-center justify-between gap-3 px-6 pt-4 sm:pt-5 max-md:pt-[calc(72px+env(safe-area-inset-top))] pointer-events-none">
       <div className="pointer-events-auto flex items-center gap-2.5">
         <div className="glass-card flex h-10 items-center overflow-hidden rounded-xl text-muted-foreground">
           <Tooltip>
