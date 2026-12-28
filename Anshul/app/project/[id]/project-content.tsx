@@ -137,23 +137,25 @@ export function ProjectContent({
         </p>
       </motion.div>
 
-      <motion.div
-        variants={itemVariants}
-        className="aspect-video relative bg-muted overflow-hidden border-y"
-      >
-        <Image
-          src={project.image}
-          alt={project.imageAlt}
-          fill
-          sizes="(min-width: 768px) 768px, 100vw"
-          className="object-cover"
-          priority
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 ring-1 ring-black/10 ring-inset dark:ring-white/15"
-        />
-      </motion.div>
+      {project.image && project.showImage !== false && (
+        <motion.div
+          variants={itemVariants}
+          className="aspect-video relative bg-muted overflow-hidden border-y"
+        >
+          <Image
+            src={project.image}
+            alt={project.imageAlt ?? project.title}
+            fill
+            sizes="(min-width: 768px) 768px, 100vw"
+            className="object-cover"
+            priority
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 ring-1 ring-black/10 ring-inset dark:ring-white/15"
+          />
+        </motion.div>
+      )}
 
       <motion.div
         variants={itemVariants}

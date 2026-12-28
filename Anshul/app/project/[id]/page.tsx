@@ -44,12 +44,19 @@ export async function generateMetadata({
       title: project.title,
       description: project.description,
       siteName: siteConfig.meta.shortTitle,
-      images: [
-        {
-          url: project.image,
-          alt: project.imageAlt,
-        },
-      ],
+      images: project.image
+        ? [
+            {
+              url: project.image,
+              alt: project.imageAlt ?? project.title,
+            },
+          ]
+        : [
+            {
+              url: siteConfig.meta.ogImage.url,
+              alt: project.title,
+            },
+          ],
     },
     twitter: {
       card: "summary_large_image",
@@ -87,7 +94,7 @@ export default async function ProjectPage({
     name: project.title,
     description: project.description,
     url: projectUrl,
-    image: `${siteConfig.meta.url}${project.image}`,
+    image: `${siteConfig.meta.url}${project.image ?? siteConfig.meta.ogImage.url}`,
     codeRepository: project.liveUrl,
     programmingLanguage: project.tags,
     author: {
