@@ -23,7 +23,7 @@ export function CatCompanion() {
   const [state, setState] = useState<CatState>("sleep");
   const [frame, setFrame] = useState(0);
   const cat = useRef<HTMLButtonElement>(null);
-  const active = !mobile && !hidden && !paused && !reduced;
+  const active = (mobile || (!hidden && !paused)) && !reduced;
 
   useEffect(() => {
     if (!active) return;
@@ -39,7 +39,7 @@ export function CatCompanion() {
       if (Math.abs(delta) < 2) return;
 
       // Play/run/walk along the right edge as the user scrolls down through About & sections.
-      setState(Math.abs(delta) > 70 ? "run" : delta > 0 ? "play" : "walk");
+      setState(mobile ? "walk" : Math.abs(delta) > 70 ? "run" : delta > 0 ? "play" : "walk");
       clearTimeout(idleTimer);
       clearTimeout(sleepTimer);
 
@@ -47,10 +47,10 @@ export function CatCompanion() {
         animation?.kill();
         const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
         const progress = Math.min(1, Math.max(0, currentY / maxScroll));
-        const travel = Math.max(120, window.innerHeight * 0.56);
+        const travel = mobile ? Math.max(0, window.innerHeight * .65 - 48) : Math.max(120, window.innerHeight * 0.56);
         animation = gsap.to(cat.current, {
           y: progress * travel,
-          duration: 0.55,
+          duration: mobile ? .8 : .55,
           ease: "power2.out",
         });
       }
@@ -66,7 +66,7 @@ export function CatCompanion() {
       animation?.kill();
       window.removeEventListener("scroll", onScroll);
     };
-  }, [active]);
+  }, [active, mobile]);
 
   useEffect(() => {
     if (!active) return;
@@ -78,7 +78,7 @@ export function CatCompanion() {
     return () => clearInterval(interval);
   }, [active, state]);
 
-  if (hidden || mobile) return null;
+  if (hidden && !mobile) return null;
 
   return (
     <aside className={styles.companion} aria-label="Right-side scroll cat">
@@ -88,6 +88,8 @@ export function CatCompanion() {
         className={styles.cat}
         data-state={reduced ? "sleep" : state}
         aria-label="Play with the right-side cat"
+        tabIndex={mobile ? -1 : 0}
+        aria-hidden={mobile || undefined}
         onClick={() => {
           if (!active) return;
           setState("play");

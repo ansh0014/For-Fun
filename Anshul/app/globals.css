@@ -72,6 +72,16 @@
   }
 }
 
+/* Leave a dedicated mobile gutter for the scroll companion. */
+@media (max-width: 600px) {
+  .journal-shell {
+    width: calc(100% - 56px);
+    max-width: none;
+    margin-left: 12px;
+    margin-right: 44px;
+  }
+}
+
 /* Pre-paint curtain on "/" (without #hash) so the main page never flashes
    before the 3D Book Intro dialog hydrates and opens on the top layer. */
 html[data-book-intro="pending"] body::after {

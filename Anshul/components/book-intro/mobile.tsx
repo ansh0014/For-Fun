@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { SiGo } from "react-icons/si";
 import { bookIntroConfig as copy } from "@/config/book-intro";
-import { useCatPreferences } from "@/components/journal/cat-preferences";
 import { IntroFlipClock } from "./intro-flip-clock";
 import styles from "./mobile.module.css";
 
@@ -13,19 +12,12 @@ export default function MobileIntro({ onSelect, reduced }: { onSelect: (target: 
   const letter = useRef<HTMLElement>(null);
   const opening = useRef<gsap.core.Timeline | null>(null);
   const catTimeline = useRef<gsap.core.Timeline | null>(null);
-  const pausedRef = useRef(false);
   const [phase, setPhase] = useState<"closed" | "opening" | "open">("closed");
-  const { hidden, paused, toggleHidden, togglePaused } = useCatPreferences();
 
   useEffect(() => () => { opening.current?.kill(); }, []);
 
   useEffect(() => {
-    pausedRef.current = paused;
-    catTimeline.current?.paused(paused || document.hidden);
-  }, [paused]);
-
-  useEffect(() => {
-    if (hidden || reduced) return;
+    if (reduced) return;
     const context = gsap.context(() => {
       const timeline = gsap.timeline({ repeat: -1, repeatDelay: 3 });
       catTimeline.current = timeline;
@@ -36,13 +28,13 @@ export default function MobileIntro({ onSelect, reduced }: { onSelect: (target: 
         .to("[data-toy]", { rotation: 12, y: -5, duration: .8, yoyo: true, repeat: 3, ease: "sine.inOut" }, 9)
         .to("[data-pose='play']", { opacity: 0, duration: 1 }, 13)
         .to("[data-pose='sleep']", { opacity: 1, duration: 1 }, 13);
-      const sync = () => timeline.paused(pausedRef.current || document.hidden);
+      const sync = () => timeline.paused(document.hidden);
       sync();
       document.addEventListener("visibilitychange", sync);
       return () => document.removeEventListener("visibilitychange", sync);
     }, root);
     return () => { context.revert(); catTimeline.current = null; };
-  }, [hidden, reduced]);
+  }, [reduced]);
 
   const open = () => {
     if (phase !== "closed") return;
@@ -86,15 +78,11 @@ export default function MobileIntro({ onSelect, reduced }: { onSelect: (target: 
       </main>
       <footer className={styles.bottom}>
         <div className={styles.companion}>
-          {!hidden && <div className={styles.catArea} aria-hidden="true">
+          <div className={styles.catArea} aria-hidden="true">
             <span className={styles.pose} data-pose="sleep" />
             <span className={styles.pose} data-pose="wake" />
             <span className={styles.pose} data-pose="play" />
             <span className={styles.toy} data-toy><SiGo size={28} /></span>
-          </div>}
-          <div className={styles.controls}>
-            {!hidden && !reduced && <button onClick={togglePaused}>{paused ? "Resume cat" : "Pause cat"}</button>}
-            <button onClick={toggleHidden}>{hidden ? "Show cat" : "Hide cat"}</button>
           </div>
         </div>
         <div className={styles.clock}><IntroFlipClock /></div>

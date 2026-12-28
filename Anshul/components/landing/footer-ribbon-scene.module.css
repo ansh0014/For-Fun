@@ -38,6 +38,7 @@
 .controls button { min-height: 40px; padding: 7px 12px; border-radius: 8px; color: var(--palette-brown); background: transparent; font-size: 12px; cursor: pointer; touch-action: manipulation; }
 .controls button[aria-pressed="true"] { background: var(--palette-pink); }
 .controls button:hover { background: var(--palette-beige); }
+@media (max-width: 600px) { .controls { display: none; } }
 .controls button:focus-visible { outline: 2px solid var(--palette-brown); outline-offset: 3px; }
 @media (max-width: 767px) {
   .stage { height: auto; padding-bottom: 33.333%; }

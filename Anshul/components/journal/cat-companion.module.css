@@ -62,3 +62,8 @@
     animation: none !important;
   }
 }
+
+@media (max-width: 600px) {
+  .companion { right: 2px; top: 18vh; width: 36px; }
+  .cat { width: 36px; height: 36px; pointer-events: none; filter: none; }
+}

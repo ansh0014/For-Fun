@@ -24,8 +24,6 @@
 .pose[data-pose='wake'] { background-position: 0 40%; opacity: 0; }
 .pose[data-pose='play'] { background-position: 66.666% 100%; opacity: 0; }
 .toy { position: absolute; right: 0; bottom: 12px; color: var(--palette-brown); background: var(--palette-pink); border-radius: 8px; padding: 5px; }
-.controls { display: flex; flex-wrap: wrap; gap: 0 12px; }
-.controls button { font-size: 10px; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
-.clock { padding-bottom: 44px; }
+.clock { padding-bottom: 12px; }
 @media (max-width: 350px) { .mobile { padding-inline: 16px; } .catArea { width: 120px; } .pose { width: 86px; height: 86px; } }
 @media (prefers-reduced-motion: reduce) { .flap, .insert { transform: none; } .letter { animation: none; } }
